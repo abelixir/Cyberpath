@@ -36,13 +36,20 @@ class HomeScreen extends StatelessWidget {
             const _ContinueLearningCard(),
             const SizedBox(height: AppSpacing.large),
             Text(
-              'Your stats',
+              'Quick stats',
               style: Theme.of(
                 context,
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: AppSpacing.medium),
             const _QuickStatsRow(),
+            const SizedBox(height: AppSpacing.large),
+            Text(
+              'Recommended for you',
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+            ),
             const SizedBox(height: AppSpacing.medium),
             const _RecommendationCard(),
             const SizedBox(height: AppSpacing.medium),
