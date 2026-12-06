@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'core/theme/app_theme.dart';
-import 'shared/widgets/main_navigation_shell.dart';
+import 'features/onboarding/onboarding_screen.dart';
 
 void main() {
   runApp(const CyberPathApp());
@@ -16,7 +16,7 @@ class CyberPathApp extends StatelessWidget {
       title: 'CyberPath',
       theme: AppTheme.dark,
       debugShowCheckedModeBanner: false,
-      home: const MainNavigationShell(),
+      home: const OnboardingScreen(),
     );
   }
 }
