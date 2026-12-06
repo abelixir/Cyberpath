@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/services/user_prefs.dart';
 import '../../core/utils/app_spacing.dart';
 import '../../shared/widgets/main_navigation_shell.dart';
 
@@ -46,6 +47,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   int _currentStep = 0;
   String? _selectedCareerPath;
   String? _selectedExperienceLevel;
+  bool _isSaving = false;
 
   @override
   void dispose() {
@@ -53,7 +55,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
-  void _continue() {
+  Future<void> _continue() async {
     if (_currentStep == 1 &&
         !(_nameFormKey.currentState?.validate() ?? false)) {
       return;
@@ -68,8 +70,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
 
     if (_currentStep == 3) {
+      setState(() => _isSaving = true);
+
+      await UserPrefs.saveOnboarding(
+        name: _nameController.text,
+        career: _selectedCareerPath!,
+        level: _selectedExperienceLevel!,
+      );
+
+      if (!mounted) return;
+
       Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute<void>(builder: (_) => const MainNavigationShell()),
+        MaterialPageRoute<void>(
+          builder: (_) => const MainNavigationShell(),
+        ),
         (route) => false,
       );
       return;
@@ -101,7 +115,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               leading: IconButton(
                 onPressed: _goBack,
                 icon: const Icon(Icons.arrow_back_rounded),
-                tooltip: 'Back',
               ),
               title: const Text('Get started'),
             ),
@@ -134,8 +147,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           child: SizedBox(
             height: 52,
             child: FilledButton(
-              onPressed: _continue,
-              child: Text(isWelcome ? 'Get Started' : 'Continue'),
+              onPressed: _isSaving ? null : _continue,
+              child: _isSaving
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Text(isWelcome ? 'Get Started' : 'Continue'),
             ),
           ),
         ),
@@ -148,7 +167,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       case 0:
         return const _WelcomeStep();
       case 1:
-        return _NameStep(formKey: _nameFormKey, controller: _nameController);
+        return _NameStep(
+          formKey: _nameFormKey,
+          controller: _nameController,
+        );
       case 2:
         return _CareerPathStep(
           options: _careerPaths,
@@ -198,9 +220,9 @@ class _StepProgress extends StatelessWidget {
           const SizedBox(width: AppSpacing.small),
           Text(
             '$currentStep of 3',
-            style: Theme.of(
-              context,
-            ).textTheme.labelSmall?.copyWith(color: AppColors.textSecondary),
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: AppColors.textSecondary,
+                ),
           ),
         ],
       ),
@@ -217,74 +239,67 @@ class _WelcomeStep extends StatelessWidget {
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpacing.large),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minHeight:
-              MediaQuery.sizeOf(context).height -
-              kToolbarHeight -
-              AppSpacing.large * 2,
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 88,
-              height: 88,
-              decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(26),
-                border: Border.all(
-                  color: AppColors.primary.withValues(alpha: 0.22),
-                ),
-              ),
-              child: const Icon(
-                Icons.shield_moon_outlined,
-                size: 42,
-                color: AppColors.primary,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const SizedBox(height: 40),
+          Container(
+            width: 88,
+            height: 88,
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(
+                color: AppColors.primary.withValues(alpha: 0.22),
               ),
             ),
-            const SizedBox(height: AppSpacing.large),
-            Text(
-              'CyberPath',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.displaySmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.5,
-              ),
+            child: const Icon(
+              Icons.shield_moon_outlined,
+              size: 42,
+              color: AppColors.primary,
             ),
-            const SizedBox(height: AppSpacing.medium),
-            Text(
-              'Know What to Learn.\nKnow Where to Go Next.',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleLarge?.copyWith(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w600,
-                height: 1.35,
-              ),
+          ),
+          const SizedBox(height: AppSpacing.large),
+          Text(
+            'CyberPath',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.displaySmall?.copyWith(
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.5,
             ),
-            const SizedBox(height: AppSpacing.medium),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 360),
-              child: Text(
-                'Build your cybersecurity knowledge one clear step at a time. '
-                'Follow a beginner-friendly path, track what you learn, and '
-                'always know what comes next.',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: AppColors.textSecondary,
-                  height: 1.6,
-                ),
-              ),
+          ),
+          const SizedBox(height: AppSpacing.medium),
+          Text(
+            'Know What to Learn.\nKnow Where to Go Next.',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleLarge?.copyWith(
+              color: AppColors.primary,
+              fontWeight: FontWeight.w600,
+              height: 1.35,
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: AppSpacing.medium),
+          Text(
+            'Build your cybersecurity knowledge one clear step at a time. '
+            'Follow a beginner-friendly path, track what you learn, and '
+            'always know what comes next.',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyLarge?.copyWith(
+              color: AppColors.textSecondary,
+              height: 1.6,
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
 class _NameStep extends StatelessWidget {
-  const _NameStep({required this.formKey, required this.controller});
+  const _NameStep({
+    required this.formKey,
+    required this.controller,
+  });
 
   final GlobalKey<FormState> formKey;
   final TextEditingController controller;
@@ -312,7 +327,6 @@ class _NameStep extends StatelessWidget {
                   controller: controller,
                   textCapitalization: TextCapitalization.words,
                   textInputAction: TextInputAction.done,
-                  onFieldSubmitted: (_) => FocusScope.of(context).unfocus(),
                   decoration: const InputDecoration(
                     labelText: 'Your name',
                     hintText: 'e.g. Alex',
@@ -422,7 +436,10 @@ class _ExperienceLevelStep extends StatelessWidget {
 }
 
 class _StepHeading extends StatelessWidget {
-  const _StepHeading({required this.title, required this.subtitle});
+  const _StepHeading({
+    required this.title,
+    required this.subtitle,
+  });
 
   final String title;
   final String subtitle;
@@ -445,7 +462,6 @@ class _StepHeading extends StatelessWidget {
           subtitle,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: AppColors.textSecondary,
-            height: 1.45,
           ),
         ),
       ],
@@ -470,32 +486,27 @@ class _SelectableCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final borderColor = selected
-        ? AppColors.primary
-        : AppColors.textSecondary.withValues(alpha: 0.16);
-
     return Card(
-      color: selected
-          ? AppColors.primary.withValues(alpha: 0.07)
-          : AppColors.card,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: borderColor, width: selected ? 1.5 : 1),
+        side: BorderSide(
+          color: selected ? AppColors.primary : Colors.transparent,
+          width: 1.5,
+        ),
       ),
       child: InkWell(
-        onTap: onTap,
         borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.medium),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 44,
-                height: 44,
+                width: 46,
+                height: 46,
                 decoration: BoxDecoration(
                   color: AppColors.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(13),
+                  borderRadius: BorderRadius.circular(14),
                 ),
                 child: Icon(icon, color: AppColors.primary),
               ),
@@ -507,27 +518,24 @@ class _SelectableCard extends StatelessWidget {
                     Text(
                       title,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                            fontWeight: FontWeight.w600,
+                          ),
                     ),
-                    const SizedBox(height: AppSpacing.small),
+                    const SizedBox(height: 4),
                     Text(
                       description,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
-                        height: 1.45,
-                      ),
+                            color: AppColors.textSecondary,
+                          ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.small),
-              Icon(
-                selected
-                    ? Icons.radio_button_checked_rounded
-                    : Icons.radio_button_off_rounded,
-                color: selected ? AppColors.primary : AppColors.textSecondary,
-              ),
+              if (selected)
+                const Icon(
+                  Icons.check_circle_rounded,
+                  color: AppColors.primary,
+                ),
             ],
           ),
         ),
