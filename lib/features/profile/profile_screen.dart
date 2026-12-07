@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/services/user_prefs.dart';
 import '../../core/utils/app_spacing.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
   static const _settings = [
     _ProfileSetting(
       title: 'Edit Profile',
@@ -29,83 +35,61 @@ class ProfileScreen extends StatelessWidget {
     ),
   ];
 
+  late final Future<List<String>> _profileData = Future.wait([
+    UserPrefs.getName(),
+    UserPrefs.getCareer(),
+    UserPrefs.getLevel(),
+  ]);
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.medium),
-        children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.medium),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 30,
-                    backgroundColor: AppColors.primary.withValues(alpha: 0.14),
-                    child: Text(
-                      'AC',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.medium),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Alex Carter',
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'alex.carter@example.com',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+    return FutureBuilder<List<String>>(
+      future: _profileData,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        if (snapshot.hasError) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Profile')),
+            body: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.medium),
+                child: Text('Unable to load your profile: ${snapshot.error}'),
               ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.medium),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.medium),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'CURRENT CAREER',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: AppColors.textSecondary,
-                      letterSpacing: 0.8,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.small),
-                  Row(
+          );
+        }
+
+        final name = snapshot.data![0];
+        final career = snapshot.data![1];
+        final level = snapshot.data![2];
+
+        return Scaffold(
+          appBar: AppBar(title: const Text('Profile')),
+          body: ListView(
+            padding: const EdgeInsets.all(AppSpacing.medium),
+            children: [
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.medium),
+                  child: Row(
                     children: [
-                      Container(
-                        width: 42,
-                        height: 42,
-                        decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(13),
+                      CircleAvatar(
+                        radius: 30,
+                        backgroundColor: AppColors.primary.withValues(
+                          alpha: 0.14,
                         ),
-                        child: const Icon(
-                          Icons.security_rounded,
-                          color: AppColors.primary,
+                        child: Text(
+                          _initialsFor(name),
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                       const SizedBox(width: AppSpacing.medium),
@@ -114,14 +98,14 @@ class ProfileScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Penetration Tester',
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w600,
+                              name,
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Beginner · 3 of 42 topics completed',
+                              level,
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: AppColors.textSecondary,
                               ),
@@ -131,65 +115,128 @@ class ProfileScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.medium),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(99),
-                    child: const LinearProgressIndicator(
-                      value: 0.18,
-                      minHeight: 6,
-                      backgroundColor: AppColors.background,
-                      valueColor: AlwaysStoppedAnimation(AppColors.primary),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.small),
-                  Text(
-                    '18% roadmap progress',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.large),
-          Text(
-            'Settings',
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.medium),
-          Card(
-            child: Column(
-              children: [
-                for (var index = 0; index < _settings.length; index++) ...[
-                  _SettingTile(setting: _settings[index]),
-                  if (index != _settings.length - 1)
-                    const Divider(height: 1, indent: 56),
-                ],
-                const Divider(height: 1, indent: 56),
-                ListTile(
-                  leading: Icon(
-                    Icons.logout_rounded,
-                    color: theme.colorScheme.error,
-                  ),
-                  title: Text(
-                    'Logout',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.error,
-                      fontWeight: FontWeight.w500,
-                    ),
+              const SizedBox(height: AppSpacing.medium),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.medium),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'CURRENT CAREER',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: AppColors.textSecondary,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.small),
+                      Row(
+                        children: [
+                          Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: AppColors.primary.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(13),
+                            ),
+                            child: const Icon(
+                              Icons.security_rounded,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.medium),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  career,
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  level,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.medium),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(99),
+                        child: const LinearProgressIndicator(
+                          value: 0.18,
+                          minHeight: 6,
+                          backgroundColor: AppColors.background,
+                          valueColor: AlwaysStoppedAnimation(AppColors.primary),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.small),
+                      Text(
+                        '18% roadmap progress',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(height: AppSpacing.large),
+              Text(
+                'Settings',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.medium),
+              Card(
+                child: Column(
+                  children: [
+                    for (var index = 0; index < _settings.length; index++) ...[
+                      _SettingTile(setting: _settings[index]),
+                      if (index != _settings.length - 1)
+                        const Divider(height: 1, indent: 56),
+                    ],
+                    const Divider(height: 1, indent: 56),
+                    ListTile(
+                      leading: Icon(
+                        Icons.logout_rounded,
+                        color: theme.colorScheme.error,
+                      ),
+                      title: Text(
+                        'Logout',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.error,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.medium),
+            ],
           ),
-          const SizedBox(height: AppSpacing.medium),
-        ],
-      ),
+        );
+      },
     );
   }
+}
+
+String _initialsFor(String name) {
+  final parts = name.trim().split(RegExp(r'\s+'));
+  if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
+  return '${parts.first.substring(0, 1)}${parts.last.substring(0, 1)}'
+      .toUpperCase();
 }
 
 class _SettingTile extends StatelessWidget {

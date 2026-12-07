@@ -21,6 +21,41 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           'threats, and basic defensive practices.',
       icon: Icons.shield_outlined,
     ),
+    _CareerPathOption(
+      title: 'Networking Fundamentals',
+      description:
+          'Understand networks, protocols, and the foundations of secure '
+          'communication.',
+      icon: Icons.hub_outlined,
+    ),
+    _CareerPathOption(
+      title: 'Penetration Testing',
+      description:
+          'Learn ethical testing methods for identifying and validating '
+          'security weaknesses.',
+      icon: Icons.bug_report_outlined,
+    ),
+    _CareerPathOption(
+      title: 'SOC Analyst / Blue Team',
+      description:
+          'Build defensive skills for monitoring, investigating, and '
+          'responding to security incidents.',
+      icon: Icons.radar_rounded,
+    ),
+    _CareerPathOption(
+      title: 'Web Application Security',
+      description:
+          'Explore common web risks and learn how to assess and protect '
+          'web applications.',
+      icon: Icons.language_rounded,
+    ),
+    _CareerPathOption(
+      title: 'Linux and System Administration',
+      description:
+          'Develop Linux command-line and system management skills used in '
+          'cybersecurity work.',
+      icon: Icons.terminal_rounded,
+    ),
   ];
 
   static const _experienceLevels = [
@@ -72,18 +107,27 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (_currentStep == 3) {
       setState(() => _isSaving = true);
 
-      await UserPrefs.saveOnboarding(
-        name: _nameController.text,
-        career: _selectedCareerPath!,
-        level: _selectedExperienceLevel!,
-      );
+      try {
+        await UserPrefs.saveOnboarding(
+          name: _nameController.text,
+          career: _selectedCareerPath!,
+          level: _selectedExperienceLevel!,
+        );
+      } on ArgumentError catch (error) {
+        _handleSaveError(error);
+        return;
+      } on StateError catch (error) {
+        _handleSaveError(error);
+        return;
+      } on Exception catch (error) {
+        _handleSaveError(error);
+        return;
+      }
 
       if (!mounted) return;
 
       Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute<void>(
-          builder: (_) => const MainNavigationShell(),
-        ),
+        MaterialPageRoute<void>(builder: (_) => const MainNavigationShell()),
         (route) => false,
       );
       return;
@@ -102,6 +146,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _handleSaveError(Object error) {
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    _showSelectionHint('Unable to save your onboarding details: $error');
   }
 
   @override
@@ -167,10 +217,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       case 0:
         return const _WelcomeStep();
       case 1:
-        return _NameStep(
-          formKey: _nameFormKey,
-          controller: _nameController,
-        );
+        return _NameStep(formKey: _nameFormKey, controller: _nameController);
       case 2:
         return _CareerPathStep(
           options: _careerPaths,
@@ -220,9 +267,9 @@ class _StepProgress extends StatelessWidget {
           const SizedBox(width: AppSpacing.small),
           Text(
             '$currentStep of 3',
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: AppColors.textSecondary,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.labelSmall?.copyWith(color: AppColors.textSecondary),
           ),
         ],
       ),
@@ -296,10 +343,7 @@ class _WelcomeStep extends StatelessWidget {
 }
 
 class _NameStep extends StatelessWidget {
-  const _NameStep({
-    required this.formKey,
-    required this.controller,
-  });
+  const _NameStep({required this.formKey, required this.controller});
 
   final GlobalKey<FormState> formKey;
   final TextEditingController controller;
@@ -436,10 +480,7 @@ class _ExperienceLevelStep extends StatelessWidget {
 }
 
 class _StepHeading extends StatelessWidget {
-  const _StepHeading({
-    required this.title,
-    required this.subtitle,
-  });
+  const _StepHeading({required this.title, required this.subtitle});
 
   final String title;
   final String subtitle;
@@ -518,15 +559,15 @@ class _SelectableCard extends StatelessWidget {
                     Text(
                       title,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       description,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                   ],
                 ),

@@ -16,26 +16,41 @@ class UserPrefs {
     required String career,
     required String level,
   }) async {
+    final trimmedName = name.trim();
+    final trimmedCareer = career.trim();
+    final trimmedLevel = level.trim();
+    if (trimmedName.isEmpty || trimmedCareer.isEmpty || trimmedLevel.isEmpty) {
+      throw ArgumentError('Name, career, and experience level are required.');
+    }
+
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_keyOnboardingDone, true);
-    await prefs.setString(_keyName, name.trim());
-    await prefs.setString(_keyCareer, career);
-    await prefs.setString(_keyLevel, level);
+    if (!await prefs.setBool(_keyOnboardingDone, false) ||
+        !await prefs.setString(_keyName, trimmedName) ||
+        !await prefs.setString(_keyCareer, trimmedCareer) ||
+        !await prefs.setString(_keyLevel, trimmedLevel) ||
+        !await prefs.setBool(_keyOnboardingDone, true)) {
+      throw StateError('Unable to save onboarding preferences.');
+    }
   }
 
   static Future<String> getName() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(_keyName) ?? 'Learner';
+    final name = prefs.getString(_keyName)?.trim();
+    return name == null || name.isEmpty ? 'Learner' : name;
   }
 
   static Future<String> getCareer() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(_keyCareer) ?? 'Cybersecurity Fundamentals';
+    final career = prefs.getString(_keyCareer)?.trim();
+    return career == null || career.isEmpty
+        ? 'Cybersecurity Fundamentals'
+        : career;
   }
 
   static Future<String> getLevel() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(_keyLevel) ?? 'Complete Beginner';
+    final level = prefs.getString(_keyLevel)?.trim();
+    return level == null || level.isEmpty ? 'Complete Beginner' : level;
   }
 
   static Future<void> clear() async {

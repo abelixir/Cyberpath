@@ -1,54 +1,108 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/services/user_prefs.dart';
 import '../../core/utils/app_spacing.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
   @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  String _name = 'Learner';
+  String _career = 'Cybersecurity Fundamentals';
+  String _level = 'Complete Beginner';
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserData();
+  }
+
+  Future<void> _loadUserData() async {
+    final name = await UserPrefs.getName();
+    final career = await UserPrefs.getCareer();
+    final level = await UserPrefs.getLevel();
+
+    if (!mounted) return;
+
+    setState(() {
+      _name = name;
+      _career = career;
+      _level = level;
+      _loading = false;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    if (_loading) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
     return Scaffold(
-      appBar: AppBar(title: const Text('CyberPath')),
+      appBar: AppBar(
+        title: const Text('CyberPath'),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.medium),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Welcome
             Text(
-              'Welcome back',
-              style: Theme.of(
-                context,
-              ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+              'Welcome back, $_name',
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
             ),
-            const SizedBox(height: AppSpacing.small / 2),
+            const SizedBox(height: 6),
             Text(
               'Continue your cybersecurity journey',
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
             ),
             const SizedBox(height: AppSpacing.large),
-            const _CareerCard(),
+
+            // Career Card
+            _CareerCard(
+              career: _career,
+              level: _level,
+            ),
             const SizedBox(height: AppSpacing.medium),
+
+            // Overall Progress
             const _OverallProgressCard(),
             const SizedBox(height: AppSpacing.medium),
+
+            // Continue Learning
             const _ContinueLearningCard(),
             const SizedBox(height: AppSpacing.large),
+
+            // Quick Stats
             Text(
-              'Quick stats',
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+              'Your stats',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
             ),
             const SizedBox(height: AppSpacing.medium),
             const _QuickStatsRow(),
             const SizedBox(height: AppSpacing.large),
+
+            // Recommendation
             Text(
               'Recommended for you',
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
             ),
             const SizedBox(height: AppSpacing.medium),
             const _RecommendationCard(),
@@ -61,7 +115,13 @@ class HomeScreen extends StatelessWidget {
 }
 
 class _CareerCard extends StatelessWidget {
-  const _CareerCard();
+  const _CareerCard({
+    required this.career,
+    required this.level,
+  });
+
+  final String career;
+  final String level;
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +138,7 @@ class _CareerCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
               ),
               child: const Icon(
-                Icons.security_rounded,
+                Icons.shield_outlined,
                 color: AppColors.primary,
               ),
             ),
@@ -88,33 +148,28 @@ class _CareerCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'CURRENT CAREER',
+                    'CURRENT PATH',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: AppColors.textSecondary,
-                      letterSpacing: 0.8,
-                    ),
+                          color: AppColors.textSecondary,
+                          letterSpacing: 0.8,
+                        ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Penetration Tester',
+                    career,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                          fontWeight: FontWeight.w600,
+                        ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Learn to identify and assess security weaknesses.',
+                    level,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
+                          color: AppColors.textSecondary,
+                        ),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(width: AppSpacing.small),
-            const Icon(
-              Icons.chevron_right_rounded,
-              color: AppColors.textSecondary,
             ),
           ],
         ),
@@ -140,15 +195,15 @@ class _OverallProgressCard extends StatelessWidget {
                 Text(
                   'Overall progress',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                        fontWeight: FontWeight.w600,
+                      ),
                 ),
                 Text(
-                  '18%',
+                  '0%',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w700,
-                  ),
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
                 ),
               ],
             ),
@@ -156,7 +211,7 @@ class _OverallProgressCard extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(99),
               child: const LinearProgressIndicator(
-                value: 0.18,
+                value: 0.0,
                 minHeight: 8,
                 backgroundColor: AppColors.background,
                 valueColor: AlwaysStoppedAnimation(AppColors.primary),
@@ -164,10 +219,10 @@ class _OverallProgressCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.small),
             Text(
-              '3 of 42 topics completed',
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+              '0 topics completed',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
             ),
           ],
         ),
@@ -189,29 +244,32 @@ class _ContinueLearningCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.play_circle_outline, color: AppColors.primary),
+                const Icon(
+                  Icons.play_circle_outline,
+                  color: AppColors.primary,
+                ),
                 const SizedBox(width: AppSpacing.small),
                 Text(
                   'Continue Learning',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                        fontWeight: FontWeight.w600,
+                      ),
                 ),
               ],
             ),
             const SizedBox(height: AppSpacing.medium),
             Text(
-              'Linux Fundamentals',
-              style: Theme.of(
-                context,
-              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+              'Introduction to Cybersecurity',
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
             ),
             const SizedBox(height: 4),
             Text(
-              'Basic Terminal Commands',
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+              'What Is Cybersecurity?',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
             ),
             const SizedBox(height: AppSpacing.medium),
             Row(
@@ -228,9 +286,9 @@ class _ContinueLearningCard extends StatelessWidget {
                   child: Text(
                     'Beginner',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: AppColors.secondary,
-                      fontWeight: FontWeight.w600,
-                    ),
+                          color: AppColors.secondary,
+                          fontWeight: FontWeight.w600,
+                        ),
                   ),
                 ),
                 const Spacer(),
@@ -238,12 +296,12 @@ class _ContinueLearningCard extends StatelessWidget {
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
-                        content: Text('Learning session coming soon.'),
+                        content: Text('Topic details coming next.'),
                       ),
                     );
                   },
                   icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-                  label: const Text('Continue'),
+                  label: const Text('Start'),
                 ),
               ],
             ),
@@ -264,7 +322,7 @@ class _QuickStatsRow extends StatelessWidget {
         Expanded(
           child: _QuickStatCard(
             icon: Icons.schedule_rounded,
-            value: '12h',
+            value: '0h',
             label: 'Study Time',
           ),
         ),
@@ -272,7 +330,7 @@ class _QuickStatsRow extends StatelessWidget {
         Expanded(
           child: _QuickStatCard(
             icon: Icons.check_circle_outline_rounded,
-            value: '3',
+            value: '0',
             label: 'Completed',
           ),
         ),
@@ -280,7 +338,7 @@ class _QuickStatsRow extends StatelessWidget {
         Expanded(
           child: _QuickStatCard(
             icon: Icons.local_fire_department_outlined,
-            value: '4 days',
+            value: '0',
             label: 'Streak',
           ),
         ),
@@ -314,9 +372,9 @@ class _QuickStatCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.small),
             Text(
               value,
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
             ),
             const SizedBox(height: 4),
             Text(
@@ -324,9 +382,9 @@ class _QuickStatCard extends StatelessWidget {
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(
-                context,
-              ).textTheme.labelSmall?.copyWith(color: AppColors.textSecondary),
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
             ),
           ],
         ),
@@ -358,15 +416,15 @@ class _RecommendationCard extends StatelessWidget {
                   Text(
                     "Today's recommendation",
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                          fontWeight: FontWeight.w600,
+                        ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Practice navigating files and directories in the terminal.',
+                    'Start with “What Is Cybersecurity?” to build a strong foundation.',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
+                          color: AppColors.textSecondary,
+                        ),
                   ),
                 ],
               ),

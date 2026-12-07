@@ -24,24 +24,43 @@ class CyberPathApp extends StatelessWidget {
   }
 }
 
-class _AppStart extends StatelessWidget {
+class _AppStart extends StatefulWidget {
   const _AppStart();
+
+  @override
+  State<_AppStart> createState() => _AppStartState();
+}
+
+class _AppStartState extends State<_AppStart> {
+  late final Future<bool> _onboardingDone = UserPrefs.isOnboardingDone();
 
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<bool>(
-      future: UserPrefs.isOnboardingDone(),
+      future: _onboardingDone,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
           return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        if (snapshot.hasError) {
+          return Scaffold(
             body: Center(
-              child: CircularProgressIndicator(),
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  'Unable to load your saved onboarding status: '
+                  '${snapshot.error}',
+                  textAlign: TextAlign.center,
+                ),
+              ),
             ),
           );
         }
 
-        final isDone = snapshot.data ?? false;
-        return isDone
+        return snapshot.data == true
             ? const MainNavigationShell()
             : const OnboardingScreen();
       },
