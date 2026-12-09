@@ -2,11 +2,52 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/data/cybersecurity_fundamentals_roadmap.dart';
+import '../../core/services/progress_service.dart';
 import '../../core/utils/app_spacing.dart';
 import 'topic_details_screen.dart';
 
-class RoadmapScreen extends StatelessWidget {
+class RoadmapScreen extends StatefulWidget {
   const RoadmapScreen({super.key});
+
+  @override
+  State<RoadmapScreen> createState() => _RoadmapScreenState();
+}
+
+class _RoadmapScreenState extends State<RoadmapScreen> {
+  Map<String, String> _statuses = {};
+  bool _isLoading = true;
+  Object? _loadError;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadStatuses();
+  }
+
+  Future<void> _loadStatuses() async {
+    try {
+      final statuses = await ProgressService.getAllStatuses();
+      if (!mounted) return;
+      setState(() {
+        _statuses = statuses;
+        _isLoading = false;
+        _loadError = null;
+      });
+    } on Exception catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _loadError = error;
+      });
+    }
+  }
+
+  Future<void> _openTopic(RoadmapTopic topic) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => TopicDetailsScreen(topic: topic)),
+    );
+    await _loadStatuses();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -15,37 +56,48 @@ class RoadmapScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Roadmap')),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.medium),
-        children: [
-          Text(
-            roadmap.title,
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.small),
-          Text(
-            roadmap.description,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.large),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : _loadError != null
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.medium),
+                child: Text('Unable to load roadmap progress: $_loadError'),
+              ),
+            )
+          : ListView(
+              padding: const EdgeInsets.all(AppSpacing.medium),
+              children: [
+                Text(
+                  roadmap.title,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.small),
+                Text(
+                  roadmap.description,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.large),
 
-          // Stages
-          for (var i = 0; i < roadmap.stages.length; i++) ...[
-            _StageCard(
-              number: i + 1,
-              stage: roadmap.stages[i],
-              isFirst: i == 0,
+                // Stages
+                for (var i = 0; i < roadmap.stages.length; i++) ...[
+                  _StageCard(
+                    number: i + 1,
+                    stage: roadmap.stages[i],
+                    isFirst: i == 0,
+                    statuses: _statuses,
+                    onTopicTap: _openTopic,
+                  ),
+                  if (i != roadmap.stages.length - 1)
+                    const SizedBox(height: AppSpacing.small),
+                ],
+                const SizedBox(height: AppSpacing.medium),
+              ],
             ),
-            if (i != roadmap.stages.length - 1)
-              const SizedBox(height: AppSpacing.small),
-          ],
-          const SizedBox(height: AppSpacing.medium),
-        ],
-      ),
     );
   }
 }
@@ -55,19 +107,41 @@ class _StageCard extends StatelessWidget {
     required this.number,
     required this.stage,
     required this.isFirst,
+    required this.statuses,
+    required this.onTopicTap,
   });
 
   final int number;
   final RoadmapStage stage;
   final bool isFirst;
+  final Map<String, String> statuses;
+  final ValueChanged<RoadmapTopic> onTopicTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final totalTopics = stage.topics.length;
-    // For now all stages start as not started (we will add real progress later)
-    final completedTopics = 0;
+    final completedTopics = stage.topics
+        .where((topic) => statuses[topic.id] == ProgressService.completed)
+        .length;
+    final inProgressTopics = stage.topics
+        .where((topic) => statuses[topic.id] == ProgressService.inProgress)
+        .length;
     final progress = totalTopics == 0 ? 0.0 : completedTopics / totalTopics;
+    final isComplete = totalTopics > 0 && completedTopics == totalTopics;
+    final hasProgress = completedTopics > 0 || inProgressTopics > 0;
+    final stageStatus = isComplete
+        ? 'Completed'
+        : hasProgress
+        ? 'In progress'
+        : isFirst
+        ? 'Start here'
+        : 'Not started';
+    final stageColor = isComplete
+        ? Colors.green
+        : hasProgress || isFirst
+        ? AppColors.primary
+        : AppColors.textSecondary;
 
     return Card(
       child: ExpansionTile(
@@ -81,9 +155,7 @@ class _StageCard extends StatelessWidget {
         collapsedShape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
         ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         leading: _StageNumber(number: number, isFirst: isFirst),
         title: Text(
           stage.title,
@@ -113,10 +185,7 @@ class _StageCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  _StatusBadge(
-                    label: isFirst ? 'Start here' : 'Not started',
-                    color: isFirst ? AppColors.primary : AppColors.textSecondary,
-                  ),
+                  _StatusBadge(label: stageStatus, color: stageColor),
                 ],
               ),
               const SizedBox(height: AppSpacing.small),
@@ -126,9 +195,7 @@ class _StageCard extends StatelessWidget {
                   value: progress,
                   minHeight: 4,
                   backgroundColor: AppColors.background,
-                  valueColor: AlwaysStoppedAnimation(
-                    isFirst ? AppColors.primary : AppColors.textSecondary,
-                  ),
+                  valueColor: AlwaysStoppedAnimation(stageColor),
                 ),
               ),
             ],
@@ -137,7 +204,11 @@ class _StageCard extends StatelessWidget {
         children: [
           const Divider(height: AppSpacing.medium),
           for (final topic in stage.topics)
-            _TopicRow(topic: topic),
+            _TopicRow(
+              topic: topic,
+              status: statuses[topic.id] ?? ProgressService.notStarted,
+              onTap: () => onTopicTap(topic),
+            ),
         ],
       ),
     );
@@ -145,10 +216,7 @@ class _StageCard extends StatelessWidget {
 }
 
 class _StageNumber extends StatelessWidget {
-  const _StageNumber({
-    required this.number,
-    required this.isFirst,
-  });
+  const _StageNumber({required this.number, required this.isFirst});
 
   final int number;
   final bool isFirst;
@@ -168,19 +236,16 @@ class _StageNumber extends StatelessWidget {
       child: Text(
         '$number',
         style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w700,
-            ),
+          color: color,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }
 }
 
 class _StatusBadge extends StatelessWidget {
-  const _StatusBadge({
-    required this.label,
-    required this.color,
-  });
+  const _StatusBadge({required this.label, required this.color});
 
   final String label;
   final Color color;
@@ -196,46 +261,47 @@ class _StatusBadge extends StatelessWidget {
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w600,
-            ),
+          color: color,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
 }
 
 class _TopicRow extends StatelessWidget {
-  const _TopicRow({required this.topic});
+  const _TopicRow({
+    required this.topic,
+    required this.status,
+    required this.onTap,
+  });
 
   final RoadmapTopic topic;
+  final String status;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final statusPresentation = _topicStatusPresentation(status);
     return InkWell(
       borderRadius: BorderRadius.circular(10),
-      onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => TopicDetailsScreen(topic: topic),
-          ),
-        );
-      },
+      onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(
           children: [
-            const Icon(
-              Icons.radio_button_unchecked_rounded,
+            Icon(
+              statusPresentation.icon,
               size: 18,
-              color: AppColors.textSecondary,
+              color: statusPresentation.color,
             ),
             const SizedBox(width: AppSpacing.small),
             Expanded(
               child: Text(
                 topic.title,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
               ),
             ),
             const SizedBox(width: AppSpacing.small),
@@ -250,6 +316,20 @@ class _TopicRow extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+({IconData icon, Color color}) _topicStatusPresentation(String status) {
+  switch (status) {
+    case ProgressService.completed:
+      return (icon: Icons.check_circle_rounded, color: Colors.green);
+    case ProgressService.inProgress:
+      return (icon: Icons.play_circle_fill_rounded, color: AppColors.primary);
+    default:
+      return (
+        icon: Icons.radio_button_unchecked_rounded,
+        color: AppColors.textSecondary,
+      );
   }
 }
 
@@ -271,9 +351,9 @@ class _DifficultyBadge extends StatelessWidget {
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w600,
-            ),
+          color: color,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/data/cybersecurity_fundamentals_roadmap.dart';
+import '../../core/services/progress_service.dart';
 import '../../core/services/user_prefs.dart';
 import '../../core/utils/app_spacing.dart';
+import '../roadmap/topic_details_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -16,11 +19,17 @@ class _HomeScreenState extends State<HomeScreen> {
   String _career = 'Cybersecurity Fundamentals';
   String _level = 'Complete Beginner';
   bool _loading = true;
+  RoadmapTopic? _nextTopic;
+  String? _nextStageTitle;
+  String _nextTopicStatus = ProgressService.notStarted;
+  bool _loadingNextTopic = true;
+  Object? _nextTopicError;
 
   @override
   void initState() {
     super.initState();
     _loadUserData();
+    _loadNextTopic();
   }
 
   Future<void> _loadUserData() async {
@@ -38,18 +47,59 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  Future<void> _loadNextTopic() async {
+    try {
+      final statuses = await ProgressService.getAllStatuses();
+      RoadmapTopic? nextTopic;
+      String? stageTitle;
+      for (final stage in cybersecurityFundamentalsRoadmap.stages) {
+        for (final topic in stage.topics) {
+          if (statuses[topic.id] != ProgressService.completed) {
+            nextTopic = topic;
+            stageTitle = stage.title;
+            break;
+          }
+        }
+        if (nextTopic != null) break;
+      }
+
+      if (!mounted) return;
+      setState(() {
+        _nextTopic = nextTopic;
+        _nextStageTitle = stageTitle;
+        _nextTopicStatus = nextTopic == null
+            ? ProgressService.completed
+            : statuses[nextTopic.id] ?? ProgressService.notStarted;
+        _nextTopicError = null;
+        _loadingNextTopic = false;
+      });
+    } on Exception catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _nextTopicError = error;
+        _loadingNextTopic = false;
+      });
+    }
+  }
+
+  Future<void> _openNextTopic() async {
+    final topic = _nextTopic;
+    if (topic == null) return;
+
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => TopicDetailsScreen(topic: topic)),
+    );
+    await _loadNextTopic();
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('CyberPath'),
-      ),
+      appBar: AppBar(title: const Text('CyberPath')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.medium),
         child: Column(
@@ -58,24 +108,21 @@ class _HomeScreenState extends State<HomeScreen> {
             // Welcome
             Text(
               'Welcome back, $_name',
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 6),
             Text(
               'Continue your cybersecurity journey',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
             ),
             const SizedBox(height: AppSpacing.large),
 
             // Career Card
-            _CareerCard(
-              career: _career,
-              level: _level,
-            ),
+            _CareerCard(career: _career, level: _level),
             const SizedBox(height: AppSpacing.medium),
 
             // Overall Progress
@@ -83,15 +130,22 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: AppSpacing.medium),
 
             // Continue Learning
-            const _ContinueLearningCard(),
+            _ContinueLearningCard(
+              topic: _nextTopic,
+              stageTitle: _nextStageTitle,
+              status: _nextTopicStatus,
+              isLoading: _loadingNextTopic,
+              error: _nextTopicError,
+              onPressed: _openNextTopic,
+            ),
             const SizedBox(height: AppSpacing.large),
 
             // Quick Stats
             Text(
               'Your stats',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: AppSpacing.medium),
             const _QuickStatsRow(),
@@ -100,9 +154,9 @@ class _HomeScreenState extends State<HomeScreen> {
             // Recommendation
             Text(
               'Recommended for you',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: AppSpacing.medium),
             const _RecommendationCard(),
@@ -115,10 +169,7 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _CareerCard extends StatelessWidget {
-  const _CareerCard({
-    required this.career,
-    required this.level,
-  });
+  const _CareerCard({required this.career, required this.level});
 
   final String career;
   final String level;
@@ -150,23 +201,23 @@ class _CareerCard extends StatelessWidget {
                   Text(
                     'CURRENT PATH',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: AppColors.textSecondary,
-                          letterSpacing: 0.8,
-                        ),
+                      color: AppColors.textSecondary,
+                      letterSpacing: 0.8,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     career,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     level,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ],
               ),
@@ -195,15 +246,15 @@ class _OverallProgressCard extends StatelessWidget {
                 Text(
                   'Overall progress',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 Text(
                   '0%',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ],
             ),
@@ -220,9 +271,9 @@ class _OverallProgressCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.small),
             Text(
               '0 topics completed',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
             ),
           ],
         ),
@@ -232,10 +283,25 @@ class _OverallProgressCard extends StatelessWidget {
 }
 
 class _ContinueLearningCard extends StatelessWidget {
-  const _ContinueLearningCard();
+  const _ContinueLearningCard({
+    required this.topic,
+    required this.stageTitle,
+    required this.status,
+    required this.isLoading,
+    required this.error,
+    required this.onPressed,
+  });
+
+  final RoadmapTopic? topic;
+  final String? stageTitle;
+  final String status;
+  final bool isLoading;
+  final Object? error;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
+    final isComplete = topic == null && !isLoading && error == null;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.medium),
@@ -244,67 +310,81 @@ class _ContinueLearningCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(
-                  Icons.play_circle_outline,
-                  color: AppColors.primary,
-                ),
+                const Icon(Icons.play_circle_outline, color: AppColors.primary),
                 const SizedBox(width: AppSpacing.small),
                 Text(
                   'Continue Learning',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.medium),
-            Text(
-              'Introduction to Cybersecurity',
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'What Is Cybersecurity?',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-            ),
-            const SizedBox(height: AppSpacing.medium),
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.secondary.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                  child: Text(
-                    'Beginner',
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: AppColors.secondary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                  ),
-                ),
-                const Spacer(),
-                FilledButton.icon(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Topic details coming next.'),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-                  label: const Text('Start'),
                 ),
               ],
             ),
+            const SizedBox(height: AppSpacing.medium),
+            if (isLoading)
+              const LinearProgressIndicator()
+            else if (error != null)
+              Text(
+                'Unable to load your next topic: $error',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.error,
+                ),
+              )
+            else if (isComplete)
+              Text(
+                'You have completed every topic in this roadmap.',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              )
+            else ...[
+              Text(
+                stageTitle!,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                topic!.title,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.medium),
+            if (!isLoading && error == null && !isComplete)
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.secondary.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                    child: Text(
+                      topic!.difficulty,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: AppColors.secondary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  FilledButton.icon(
+                    onPressed: onPressed,
+                    icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+                    label: Text(
+                      status == ProgressService.inProgress
+                          ? 'Continue'
+                          : 'Start',
+                    ),
+                  ),
+                ],
+              ),
           ],
         ),
       ),
@@ -372,9 +452,9 @@ class _QuickStatCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.small),
             Text(
               value,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 4),
             Text(
@@ -382,9 +462,9 @@ class _QuickStatCard extends StatelessWidget {
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.labelSmall?.copyWith(color: AppColors.textSecondary),
             ),
           ],
         ),
@@ -416,15 +496,15 @@ class _RecommendationCard extends StatelessWidget {
                   Text(
                     "Today's recommendation",
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     'Start with “What Is Cybersecurity?” to build a strong foundation.',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ],
               ),
