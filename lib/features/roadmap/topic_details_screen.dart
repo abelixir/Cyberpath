@@ -313,7 +313,7 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
                               )
                             else if (_hasSavedNotes)
                               Text(
-                                'You have saved notes',
+                                'Saved notes loaded',
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: AppColors.textSecondary,
                                 ),
@@ -358,7 +358,11 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
                         onPressed: canChangeStatus
                             ? () => _setStatus(ProgressService.inProgress)
                             : null,
-                        child: const Text('Mark as In Progress'),
+                        child: Text(
+                          isCompleted
+                              ? 'Back to In Progress'
+                              : 'Mark as In Progress',
+                        ),
                       ),
               ),
               const SizedBox(width: AppSpacing.small),

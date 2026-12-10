@@ -53,7 +53,7 @@ void main() {
       tester.widget<TextField>(find.byType(TextField)).controller?.text,
       'Review the main idea tomorrow.',
     );
-    expect(find.text('You have saved notes'), findsOneWidget);
+    expect(find.text('Saved notes loaded'), findsOneWidget);
   });
 
   testWidgets('status actions reflect and persist the current status', (
@@ -92,7 +92,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Completed'), findsWidgets);
-    expect(find.text('Mark as In Progress'), findsOneWidget);
+    expect(find.text('Back to In Progress'), findsOneWidget);
     expect(
       (await SharedPreferences.getInstance()).getString(
         'topic_status_${topic.id}',
@@ -100,7 +100,7 @@ void main() {
       'completed',
     );
 
-    await tester.tap(find.text('Mark as In Progress'));
+    await tester.tap(find.text('Back to In Progress'));
     await tester.pumpAndSettle();
 
     expect(find.text('In Progress'), findsWidgets);
