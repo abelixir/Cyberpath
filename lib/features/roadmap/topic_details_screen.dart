@@ -399,3 +399,36 @@ class _PrerequisiteRow extends StatelessWidget {
     );
   }
 }
+@workspace
+
+Continue improving CyberPath.
+
+Current good state:
+- ProgressService has calculateRoadmapProgress
+- ProgressScreen is working well with real data
+- Topic status system works
+
+GOAL:
+Make the HomeScreen overall progress and quick stats fully real and consistent with ProgressScreen.
+
+Please do the following:
+
+1. Update HomeScreen (lib/features/home/home_screen.dart)
+   - Load overall progress using ProgressService.calculateRoadmapProgress (same as ProgressScreen)
+   - Make the Overall Progress card show real percentage and real completed topics count
+   - Make the Quick Stats row show:
+     - Completed topics (real number)
+     - In Progress topics (real number)
+     - You can keep Study Time as 0h for now
+   - When the user returns from TopicDetailsScreen, refresh the progress numbers (same way Continue Learning already refreshes)
+
+2. Keep the design exactly the same (cards, colors, spacing).
+
+3. Make sure both Home and Progress screens use the same calculation so numbers always match.
+
+Important:
+- Do not break existing Continue Learning functionality
+- Keep code clean and consistent with current style
+- No new packages
+
+After changes, list the files you modified.

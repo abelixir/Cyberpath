@@ -5,7 +5,7 @@ import '../../core/data/cybersecurity_fundamentals_roadmap.dart';
 import '../../core/services/progress_service.dart';
 import '../../core/services/user_prefs.dart';
 import '../../core/utils/app_spacing.dart';
-import '../roadmap/topic_details_screen.dart';
+import '../roadmap/topic_details_screen.dart' show TopicDetailsScreen;
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -163,7 +163,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: AppSpacing.medium),
-            _QuickStatsRow(completedCount: _roadmapProgress?.completedTopics),
+            _QuickStatsRow(progress: _roadmapProgress),
             const SizedBox(height: AppSpacing.large),
 
             // Recommendation
@@ -429,9 +429,9 @@ class _ContinueLearningCard extends StatelessWidget {
 }
 
 class _QuickStatsRow extends StatelessWidget {
-  const _QuickStatsRow({required this.completedCount});
+  const _QuickStatsRow({required this.progress});
 
-  final int? completedCount;
+  final RoadmapProgress? progress;
 
   @override
   Widget build(BuildContext context) {
@@ -448,16 +448,16 @@ class _QuickStatsRow extends StatelessWidget {
         Expanded(
           child: _QuickStatCard(
             icon: Icons.check_circle_outline_rounded,
-            value: completedCount?.toString() ?? '—',
+            value: progress?.completedTopics.toString() ?? '—',
             label: 'Completed',
           ),
         ),
         SizedBox(width: AppSpacing.small),
         Expanded(
-          child: const _QuickStatCard(
-            icon: Icons.local_fire_department_outlined,
-            value: '0',
-            label: 'Streak',
+          child: _QuickStatCard(
+            icon: Icons.play_circle_outline_rounded,
+            value: progress?.inProgressTopics.toString() ?? '—',
+            label: 'In Progress',
           ),
         ),
       ],
