@@ -22,7 +22,6 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
   bool _isSaving = false;
   bool _isSavingNotes = false;
   bool _notesSaved = false;
-  bool _hasSavedNotes = false;
   Object? _loadError;
   Object? _notesError;
   final TextEditingController _notesController = TextEditingController();
@@ -45,7 +44,7 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
       setState(() {
         _status = status;
         _notesController.text = notes;
-        _hasSavedNotes = notes.trim().isNotEmpty;
+        _notesSaved = notes.trim().isNotEmpty;
         _isLoading = false;
       });
     } on Exception catch (error) {
@@ -74,7 +73,6 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
       setState(() {
         _isSavingNotes = false;
         _notesSaved = true;
-        _hasSavedNotes = _notesController.text.trim().isNotEmpty;
       });
     } on Exception catch (error) {
       if (!mounted) return;
@@ -122,220 +120,205 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
     final statusPresentation = _statusPresentation(_status);
     final activities = _practicalActivitiesFor(topic);
     final resources = _resourcesForTopic(topic);
+
+    final canAct = !_isLoading && !_isSaving && _loadError == null;
     final isInProgress = _status == ProgressService.inProgress;
     final isCompleted = _status == ProgressService.completed;
-    final canChangeStatus =
-        !_isLoading && !_isSaving && _loadError == null;
 
     return Scaffold(
       appBar: AppBar(title: Text(topic.title)),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _loadError != null
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.medium),
-                child: Text('Unable to load topic progress: $_loadError'),
-              ),
-            )
-          : ListView(
-              padding: const EdgeInsets.all(AppSpacing.medium),
-              children: [
-                // Title
-                Text(
-                  topic.title,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.medium),
+                    child: Text('Unable to load topic progress: $_loadError'),
                   ),
-                ),
-                const SizedBox(height: AppSpacing.small),
-
-                // Badges
-                Wrap(
-                  spacing: AppSpacing.small,
-                  runSpacing: AppSpacing.small,
+                )
+              : ListView(
+                  padding: const EdgeInsets.all(AppSpacing.medium),
                   children: [
-                    _TopicBadge(
-                      label: topic.difficulty,
-                      color: topic.difficulty == 'Beginner'
-                          ? AppColors.secondary
-                          : AppColors.primary,
-                      icon: Icons.signal_cellular_alt_1_bar_rounded,
-                    ),
-                    _TopicBadge(
-                      label: statusPresentation.label,
-                      color: statusPresentation.color,
-                      icon: statusPresentation.icon,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.large),
-
-                // About
-                const _SectionHeading(title: 'About this topic'),
-                const SizedBox(height: AppSpacing.small),
-                Text(
-                  topic.description,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
-                    height: 1.55,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.large),
-
-                // Learning Objectives
-                const _SectionHeading(title: 'Learning Objectives'),
-                const SizedBox(height: AppSpacing.small),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.medium),
-                    child: Column(
-                      children: [
-                        for (final objective in topic.objectives)
-                          _ObjectiveRow(text: objective),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.large),
-
-                // Practical Activities
-                const _SectionHeading(title: 'Practical Activities'),
-                const SizedBox(height: AppSpacing.small),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.medium),
-                    child: Column(
-                      children: [
-                        for (
-                          var index = 0;
-                          index < activities.length;
-                          index++
-                        ) ...[
-                          _PracticalActivityRow(
-                            number: index + 1,
-                            activity: activities[index],
-                          ),
-                          if (index != activities.length - 1)
-                            const Divider(height: AppSpacing.medium),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.large),
-
-                if (topic.prerequisites.isNotEmpty) ...[
-                  const _SectionHeading(title: 'Prerequisites'),
-                  const SizedBox(height: AppSpacing.small),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.medium),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (final prereq in topic.prerequisites) ...[
-                            _PrerequisiteRow(title: _topicTitle(prereq)),
-                            const SizedBox(height: AppSpacing.small),
-                          ],
-                        ],
+                    Text(
+                      topic.title,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.large),
-                ],
-
-                // Learning Resources
-                const _SectionHeading(title: 'Learning Resources'),
-                const SizedBox(height: AppSpacing.small),
-                for (var index = 0; index < resources.length; index++) ...[
-                  _LearningResourceCard(resource: resources[index]),
-                  if (index != resources.length - 1)
                     const SizedBox(height: AppSpacing.small),
-                ],
-                const SizedBox(height: AppSpacing.large),
-
-                // My Notes
-                const _SectionHeading(title: 'My Notes'),
-                const SizedBox(height: AppSpacing.small),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.medium),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                    Wrap(
+                      spacing: AppSpacing.small,
+                      runSpacing: AppSpacing.small,
                       children: [
-                        TextField(
-                          controller: _notesController,
-                          enabled: !_isSavingNotes,
-                          minLines: 4,
-                          maxLines: 8,
-                          textCapitalization: TextCapitalization.sentences,
-                          decoration: const InputDecoration(
-                            hintText: 'Write your notes for this topic...',
-                            alignLabelWithHint: true,
-                            border: OutlineInputBorder(),
-                          ),
-                          onChanged: (_) {
-                            setState(() {
-                              _notesSaved = false;
-                              _hasSavedNotes = false;
-                              _notesError = null;
-                            });
-                          },
+                        _TopicBadge(
+                          label: topic.difficulty,
+                          color: topic.difficulty == 'Beginner'
+                              ? AppColors.secondary
+                              : AppColors.primary,
+                          icon: Icons.signal_cellular_alt_1_bar_rounded,
                         ),
-                        const SizedBox(height: AppSpacing.small),
-                        Row(
-                          children: [
-                            FilledButton.icon(
-                              onPressed: _isLoading || _isSavingNotes
-                                  ? null
-                                  : _saveNotes,
-                              icon: _isSavingNotes
-                                  ? const SizedBox(
-                                      width: 16,
-                                      height: 16,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : const Icon(Icons.save_outlined, size: 18),
-                              label: Text(
-                                _isSavingNotes ? 'Saving...' : 'Save Notes',
-                              ),
-                            ),
-                            const SizedBox(width: AppSpacing.small),
-                            if (_notesSaved)
-                              Text(
-                                'Notes saved',
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: AppColors.secondary,
-                                ),
-                              )
-                            else if (_hasSavedNotes)
-                              Text(
-                                'Saved notes loaded',
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: AppColors.textSecondary,
-                                ),
-                              )
-                            else if (_notesError != null)
-                              Expanded(
-                                child: Text(
-                                  'Unable to save notes: $_notesError',
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.error,
-                                  ),
-                                ),
-                              ),
-                          ],
+                        _TopicBadge(
+                          label: statusPresentation.label,
+                          color: statusPresentation.color,
+                          icon: statusPresentation.icon,
                         ),
                       ],
                     ),
-                  ),
+                    const SizedBox(height: AppSpacing.large),
+                    const _SectionHeading(title: 'About this topic'),
+                    const SizedBox(height: AppSpacing.small),
+                    Text(
+                      topic.description,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: AppColors.textSecondary,
+                        height: 1.55,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.large),
+                    const _SectionHeading(title: 'Learning Objectives'),
+                    const SizedBox(height: AppSpacing.small),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.medium),
+                        child: Column(
+                          children: [
+                            for (final objective in topic.objectives)
+                              _ObjectiveRow(text: objective),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.large),
+                    const _SectionHeading(title: 'Practical Activities'),
+                    const SizedBox(height: AppSpacing.small),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.medium),
+                        child: Column(
+                          children: [
+                            for (var index = 0;
+                                index < activities.length;
+                                index++) ...[
+                              _PracticalActivityRow(
+                                number: index + 1,
+                                activity: activities[index],
+                              ),
+                              if (index != activities.length - 1)
+                                const Divider(height: AppSpacing.medium),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.large),
+                    if (topic.prerequisites.isNotEmpty) ...[
+                      const _SectionHeading(title: 'Prerequisites'),
+                      const SizedBox(height: AppSpacing.small),
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppSpacing.medium),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              for (final prereq in topic.prerequisites) ...[
+                                _PrerequisiteRow(title: _topicTitle(prereq)),
+                                const SizedBox(height: AppSpacing.small),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.large),
+                    ],
+                    const _SectionHeading(title: 'Learning Resources'),
+                    const SizedBox(height: AppSpacing.small),
+                    for (var index = 0; index < resources.length; index++) ...[
+                      _LearningResourceCard(resource: resources[index]),
+                      if (index != resources.length - 1)
+                        const SizedBox(height: AppSpacing.small),
+                    ],
+                    const SizedBox(height: AppSpacing.large),
+                    const _SectionHeading(title: 'My Notes'),
+                    const SizedBox(height: AppSpacing.small),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.medium),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            TextField(
+                              controller: _notesController,
+                              enabled: !_isSavingNotes,
+                              minLines: 4,
+                              maxLines: 8,
+                              textCapitalization: TextCapitalization.sentences,
+                              decoration: const InputDecoration(
+                                hintText: 'Write your notes for this topic...',
+                                alignLabelWithHint: true,
+                                border: OutlineInputBorder(),
+                              ),
+                              onChanged: (_) {
+                                setState(() {
+                                  _notesSaved = false;
+                                  _notesError = null;
+                                });
+                              },
+                            ),
+                            const SizedBox(height: AppSpacing.small),
+                            Row(
+                              children: [
+                                FilledButton.icon(
+                                  onPressed: _isLoading || _isSavingNotes
+                                      ? null
+                                      : _saveNotes,
+                                  icon: _isSavingNotes
+                                      ? const SizedBox(
+                                          width: 16,
+                                          height: 16,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                          ),
+                                        )
+                                      : const Icon(
+                                          Icons.save_outlined,
+                                          size: 18,
+                                        ),
+                                  label: Text(
+                                    _isSavingNotes
+                                        ? 'Saving...'
+                                        : 'Save Notes',
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpacing.small),
+                                if (_notesSaved)
+                                  Text(
+                                    _notesController.text.trim().isEmpty
+                                        ? 'Notes saved'
+                                        : 'Saved notes loaded',
+                                    style:
+                                        theme.textTheme.bodySmall?.copyWith(
+                                      color: AppColors.secondary,
+                                    ),
+                                  )
+                                else if (_notesError != null)
+                                  Expanded(
+                                    child: Text(
+                                      'Unable to save notes: $_notesError',
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(
+                                        color: theme.colorScheme.error,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.large),
+                  ],
                 ),
-                const SizedBox(height: AppSpacing.large),
-              ],
-            ),
       bottomNavigationBar: SafeArea(
         top: false,
         child: Padding(
@@ -348,37 +331,33 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
           child: Row(
             children: [
               Expanded(
-                child: isInProgress
-                    ? OutlinedButton.icon(
-                        onPressed: null,
-                        icon: const Icon(Icons.check_rounded),
-                        label: const Text('In Progress'),
-                      )
-                    : OutlinedButton(
-                        onPressed: canChangeStatus
-                            ? () => _setStatus(ProgressService.inProgress)
-                            : null,
-                        child: Text(
-                          isCompleted
-                              ? 'Back to In Progress'
-                              : 'Mark as In Progress',
-                        ),
-                      ),
+                child: OutlinedButton(
+                  onPressed: !canAct
+                      ? null
+                      : isInProgress
+                          ? null
+                          : () => _setStatus(ProgressService.inProgress),
+                  child: Text(
+                    isInProgress
+                        ? 'In Progress'
+                        : isCompleted
+                            ? 'Back to In Progress'
+                            : 'Mark as In Progress',
+                  ),
+                ),
               ),
               const SizedBox(width: AppSpacing.small),
               Expanded(
-                child: isCompleted
-                    ? FilledButton.icon(
-                        onPressed: null,
-                        icon: const Icon(Icons.check_rounded),
-                        label: const Text('Completed'),
-                      )
-                    : FilledButton(
-                        onPressed: canChangeStatus
-                            ? () => _setStatus(ProgressService.completed)
-                            : null,
-                        child: const Text('Mark as Completed'),
-                      ),
+                child: FilledButton(
+                  onPressed: !canAct
+                      ? null
+                      : isCompleted
+                          ? null
+                          : () => _setStatus(ProgressService.completed),
+                  child: Text(
+                    isCompleted ? 'Completed' : 'Mark as Completed',
+                  ),
+                ),
               ),
             ],
           ),
@@ -400,31 +379,31 @@ List<String> _practicalActivitiesFor(RoadmapTopic topic) {
 }
 
 List<_LearningResource> _resourcesForTopic(RoadmapTopic topic) => [
-  _LearningResource(
-    title: 'CISA Cybersecurity Guidance',
-    description:
-        'Read practical guidance related to ${topic.title} and how it supports safer everyday security.',
-    type: 'Article',
-  ),
-  _LearningResource(
-    title: 'TryHackMe: Pre Security',
-    description:
-        'Explore a beginner-friendly guided exercise that reinforces concepts from ${topic.title}.',
-    type: 'Lab',
-  ),
-  _LearningResource(
-    title: 'Cisco Networking Academy',
-    description:
-        'Watch introductory lessons and revisit the core ideas behind ${topic.title}.',
-    type: 'Video',
-  ),
-  _LearningResource(
-    title: 'NIST Cybersecurity Framework',
-    description:
-        'Consult official documentation and connect ${topic.title} to broader security practices.',
-    type: 'Documentation',
-  ),
-];
+      _LearningResource(
+        title: 'CISA Cybersecurity Guidance',
+        description:
+            'Read practical guidance related to ${topic.title} and how it supports safer everyday security.',
+        type: 'Article',
+      ),
+      _LearningResource(
+        title: 'TryHackMe: Pre Security',
+        description:
+            'Explore a beginner-friendly guided exercise that reinforces concepts from ${topic.title}.',
+        type: 'Lab',
+      ),
+      _LearningResource(
+        title: 'Cisco Networking Academy',
+        description:
+            'Watch introductory lessons and revisit the core ideas behind ${topic.title}.',
+        type: 'Video',
+      ),
+      _LearningResource(
+        title: 'NIST Cybersecurity Framework',
+        description:
+            'Consult official documentation and connect ${topic.title} to broader security practices.',
+        type: 'Documentation',
+      ),
+    ];
 
 ({String label, Color color, IconData icon}) _statusPresentation(
   String status,
@@ -464,9 +443,9 @@ class _SectionHeading extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       title,
-      style: Theme.of(
-        context,
-      ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
     );
   }
 }
@@ -498,9 +477,9 @@ class _TopicBadge extends StatelessWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w600,
-            ),
+                  color: color,
+                  fontWeight: FontWeight.w600,
+                ),
           ),
         ],
       ),
@@ -528,9 +507,9 @@ class _ObjectiveRow extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(height: 1.45),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    height: 1.45,
+                  ),
             ),
           ),
         ],
@@ -563,7 +542,10 @@ class _PrerequisiteRow extends StatelessWidget {
 }
 
 class _PracticalActivityRow extends StatelessWidget {
-  const _PracticalActivityRow({required this.number, required this.activity});
+  const _PracticalActivityRow({
+    required this.number,
+    required this.activity,
+  });
 
   final int number;
   final String activity;
@@ -586,18 +568,18 @@ class _PracticalActivityRow extends StatelessWidget {
             child: Text(
               '$number',
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w700,
-              ),
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
             ),
           ),
           const SizedBox(width: AppSpacing.small),
           Expanded(
             child: Text(
               activity,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(height: 1.45),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    height: 1.45,
+                  ),
             ),
           ),
         ],
