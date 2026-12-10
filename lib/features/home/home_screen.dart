@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
-import '../../core/data/cybersecurity_fundamentals_roadmap.dart';
 import '../../core/data/roadmap_catalog.dart';
 import '../../core/services/progress_service.dart';
 import '../../core/services/user_prefs.dart';
