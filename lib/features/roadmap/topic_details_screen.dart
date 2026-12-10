@@ -22,6 +22,7 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
   bool _isSaving = false;
   bool _isSavingNotes = false;
   bool _notesSaved = false;
+  bool _hasSavedNotes = false;
   Object? _loadError;
   Object? _notesError;
   final TextEditingController _notesController = TextEditingController();
@@ -44,6 +45,7 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
       setState(() {
         _status = status;
         _notesController.text = notes;
+        _hasSavedNotes = notes.trim().isNotEmpty;
         _isLoading = false;
       });
     } on Exception catch (error) {
@@ -72,6 +74,7 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
       setState(() {
         _isSavingNotes = false;
         _notesSaved = true;
+        _hasSavedNotes = _notesController.text.trim().isNotEmpty;
       });
     } on Exception catch (error) {
       if (!mounted) return;
@@ -119,6 +122,10 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
     final statusPresentation = _statusPresentation(_status);
     final activities = _practicalActivitiesFor(topic);
     final resources = _resourcesForTopic(topic);
+    final isInProgress = _status == ProgressService.inProgress;
+    final isCompleted = _status == ProgressService.completed;
+    final canChangeStatus =
+        !_isLoading && !_isSaving && _loadError == null;
 
     return Scaffold(
       appBar: AppBar(title: Text(topic.title)),
@@ -271,6 +278,7 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
                           onChanged: (_) {
                             setState(() {
                               _notesSaved = false;
+                              _hasSavedNotes = false;
                               _notesError = null;
                             });
                           },
@@ -303,6 +311,13 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
                                   color: AppColors.secondary,
                                 ),
                               )
+                            else if (_hasSavedNotes)
+                              Text(
+                                'You have saved notes',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: AppColors.textSecondary,
+                                ),
+                              )
                             else if (_notesError != null)
                               Expanded(
                                 child: Text(
@@ -333,21 +348,33 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
           child: Row(
             children: [
               Expanded(
-                child: OutlinedButton(
-                  onPressed: _isLoading || _isSaving || _loadError != null
-                      ? null
-                      : () => _setStatus(ProgressService.inProgress),
-                  child: const Text('Mark as In Progress'),
-                ),
+                child: isInProgress
+                    ? OutlinedButton.icon(
+                        onPressed: null,
+                        icon: const Icon(Icons.check_rounded),
+                        label: const Text('In Progress'),
+                      )
+                    : OutlinedButton(
+                        onPressed: canChangeStatus
+                            ? () => _setStatus(ProgressService.inProgress)
+                            : null,
+                        child: const Text('Mark as In Progress'),
+                      ),
               ),
               const SizedBox(width: AppSpacing.small),
               Expanded(
-                child: FilledButton(
-                  onPressed: _isLoading || _isSaving || _loadError != null
-                      ? null
-                      : () => _setStatus(ProgressService.completed),
-                  child: const Text('Mark as Completed'),
-                ),
+                child: isCompleted
+                    ? FilledButton.icon(
+                        onPressed: null,
+                        icon: const Icon(Icons.check_rounded),
+                        label: const Text('Completed'),
+                      )
+                    : FilledButton(
+                        onPressed: canChangeStatus
+                            ? () => _setStatus(ProgressService.completed)
+                            : null,
+                        child: const Text('Mark as Completed'),
+                      ),
               ),
             ],
           ),

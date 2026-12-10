@@ -53,5 +53,63 @@ void main() {
       tester.widget<TextField>(find.byType(TextField)).controller?.text,
       'Review the main idea tomorrow.',
     );
+    expect(find.text('You have saved notes'), findsOneWidget);
+  });
+
+  testWidgets('status actions reflect and persist the current status', (
+    tester,
+  ) async {
+    const topic = RoadmapTopic(
+      id: 'status_test_topic',
+      title: 'Status Test Topic',
+      description: 'A topic used to verify status actions.',
+      difficulty: 'Beginner',
+      objectives: ['Explain the main idea'],
+    );
+
+    await tester.pumpWidget(
+      const MaterialApp(home: TopicDetailsScreen(topic: topic)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Mark as In Progress'), findsOneWidget);
+    expect(find.text('Mark as Completed'), findsOneWidget);
+
+    await tester.tap(find.text('Mark as In Progress'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Mark as In Progress'), findsNothing);
+    expect(find.text('In Progress'), findsWidgets);
+    expect(find.text('Mark as Completed'), findsOneWidget);
+    expect(
+      (await SharedPreferences.getInstance()).getString(
+        'topic_status_${topic.id}',
+      ),
+      'in_progress',
+    );
+
+    await tester.tap(find.text('Mark as Completed'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Completed'), findsWidgets);
+    expect(find.text('Mark as In Progress'), findsOneWidget);
+    expect(
+      (await SharedPreferences.getInstance()).getString(
+        'topic_status_${topic.id}',
+      ),
+      'completed',
+    );
+
+    await tester.tap(find.text('Mark as In Progress'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('In Progress'), findsWidgets);
+    expect(find.text('Mark as Completed'), findsOneWidget);
+    expect(
+      (await SharedPreferences.getInstance()).getString(
+        'topic_status_${topic.id}',
+      ),
+      'in_progress',
+    );
   });
 }
