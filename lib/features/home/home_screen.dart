@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/data/cybersecurity_fundamentals_roadmap.dart'
+    show RoadmapTopic;
 import '../../core/data/roadmap_catalog.dart';
 import '../../core/services/progress_service.dart';
 import '../../core/services/user_prefs.dart';
@@ -55,9 +57,9 @@ class _HomeScreenState extends State<HomeScreen> {
       _roadmapProgress = null;
     });
     try {
-      final statuses = await ProgressService.getAllStatuses();
       final career = await UserPrefs.getCareer();
       final roadmap = roadmapForCareer(career);
+      final statuses = await ProgressService.getAllStatuses();
       final progress = ProgressService.calculateRoadmapProgress(
         roadmap,
         statuses,
