@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/data/cybersecurity_fundamentals_roadmap.dart';
+import '../../core/data/roadmap_catalog.dart';
 import '../../core/models/study_session.dart';
 import '../../core/services/schedule_service.dart';
+import '../../core/services/user_prefs.dart';
 import '../../core/utils/app_spacing.dart';
 
 class ScheduleScreen extends StatefulWidget {
@@ -466,6 +468,36 @@ class _CreateSessionDialogState extends State<_CreateSessionDialog> {
   TimeOfDay _startTime = TimeOfDay.now();
   int _durationMinutes = 45;
   String? _topicId;
+  List<RoadmapTopic> _topics = [];
+  bool _isLoadingTopics = true;
+  Object? _topicsError;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTopics();
+  }
+
+  Future<void> _loadTopics() async {
+    try {
+      final career = await UserPrefs.getCareer();
+      final topics = roadmapForCareer(
+        career,
+      ).stages.expand((stage) => stage.topics).toList();
+      if (!mounted) return;
+      setState(() {
+        _topics = topics;
+        _isLoadingTopics = false;
+        _topicsError = null;
+      });
+    } on Exception catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _isLoadingTopics = false;
+        _topicsError = error;
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -518,10 +550,6 @@ class _CreateSessionDialogState extends State<_CreateSessionDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final topics = cybersecurityFundamentalsRoadmap.stages
-        .expand((stage) => stage.topics)
-        .toList();
-
     return AlertDialog(
       title: const Text('New study session'),
       content: SingleChildScrollView(
@@ -575,6 +603,10 @@ class _CreateSessionDialogState extends State<_CreateSessionDialog> {
                 },
               ),
               const SizedBox(height: AppSpacing.small),
+              if (_topicsError != null)
+                Text('Unable to load roadmap topics: $_topicsError')
+              else if (_isLoadingTopics)
+                const LinearProgressIndicator(),
               DropdownButtonFormField<String>(
                 initialValue: _topicId ?? '',
                 decoration: const InputDecoration(
@@ -582,19 +614,21 @@ class _CreateSessionDialogState extends State<_CreateSessionDialog> {
                 ),
                 items: [
                   const DropdownMenuItem(value: '', child: Text('No topic')),
-                  for (final topic in topics)
+                  for (final topic in _topics)
                     DropdownMenuItem(
                       value: topic.id,
                       child: Text(topic.title, overflow: TextOverflow.ellipsis),
                     ),
                 ],
-                onChanged: (value) {
-                  setState(
-                    () => _topicId = value == null || value.isEmpty
-                        ? null
-                        : value,
-                  );
-                },
+                onChanged: _isLoadingTopics || _topicsError != null
+                    ? null
+                    : (value) {
+                        setState(
+                          () => _topicId = value == null || value.isEmpty
+                              ? null
+                              : value,
+                        );
+                      },
               ),
             ],
           ),
@@ -613,12 +647,7 @@ class _CreateSessionDialogState extends State<_CreateSessionDialog> {
 
 String? _topicTitle(String? topicId) {
   if (topicId == null) return null;
-  for (final stage in cybersecurityFundamentalsRoadmap.stages) {
-    for (final topic in stage.topics) {
-      if (topic.id == topicId) return topic.title;
-    }
-  }
-  return topicId;
+  return topicTitleForId(topicId) ?? topicId;
 }
 
 DateTime _dateWithTime(DateTime date, TimeOfDay time) =>

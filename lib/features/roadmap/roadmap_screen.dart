@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/data/cybersecurity_fundamentals_roadmap.dart';
+import '../../core/data/roadmap_catalog.dart';
 import '../../core/services/progress_service.dart';
+import '../../core/services/user_prefs.dart';
 import '../../core/utils/app_spacing.dart';
 import 'topic_details_screen.dart';
 
@@ -15,6 +17,7 @@ class RoadmapScreen extends StatefulWidget {
 
 class _RoadmapScreenState extends State<RoadmapScreen> {
   Map<String, String> _statuses = {};
+  CareerRoadmap? _roadmap;
   bool _isLoading = true;
   Object? _loadError;
 
@@ -26,10 +29,13 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
 
   Future<void> _loadStatuses() async {
     try {
+      final career = await UserPrefs.getCareer();
       final statuses = await ProgressService.getAllStatuses();
+      final roadmap = roadmapForCareer(career);
       if (!mounted) return;
       setState(() {
         _statuses = statuses;
+        _roadmap = roadmap;
         _isLoading = false;
         _loadError = null;
       });
@@ -51,7 +57,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final roadmap = cybersecurityFundamentalsRoadmap;
+    final roadmap = _roadmap;
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -69,7 +75,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
               padding: const EdgeInsets.all(AppSpacing.medium),
               children: [
                 Text(
-                  roadmap.title,
+                  roadmap!.title,
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),

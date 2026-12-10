@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
-import '../../core/data/cybersecurity_fundamentals_roadmap.dart';
+import '../../core/data/roadmap_catalog.dart';
 import '../../core/services/progress_service.dart';
 import '../../core/services/schedule_service.dart';
 import '../../core/services/user_prefs.dart';
@@ -68,7 +68,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final statuses = await ProgressService.getAllStatuses();
       final sessions = await ScheduleService.getSessions();
       final progress = ProgressService.calculateRoadmapProgress(
-        cybersecurityFundamentalsRoadmap,
+        roadmapForCareer(career),
         statuses,
       );
       if (!mounted) return;
@@ -140,7 +140,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) return;
       setState(() {
         _progress = ProgressService.calculateRoadmapProgress(
-          cybersecurityFundamentalsRoadmap,
+          roadmapForCareer(_career),
           const {},
         );
       });

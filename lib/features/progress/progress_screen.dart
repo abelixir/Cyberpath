@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
-import '../../core/data/cybersecurity_fundamentals_roadmap.dart';
+import '../../core/data/roadmap_catalog.dart';
 import '../../core/services/progress_service.dart';
+import '../../core/services/user_prefs.dart';
 import '../../core/utils/app_spacing.dart';
 
 class ProgressScreen extends StatefulWidget {
@@ -25,9 +26,10 @@ class _ProgressScreenState extends State<ProgressScreen> {
 
   Future<void> _loadProgress() async {
     try {
+      final career = await UserPrefs.getCareer();
       final statuses = await ProgressService.getAllStatuses();
       final progress = ProgressService.calculateRoadmapProgress(
-        cybersecurityFundamentalsRoadmap,
+        roadmapForCareer(career),
         statuses,
       );
       if (!mounted) return;

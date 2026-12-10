@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/data/cybersecurity_fundamentals_roadmap.dart';
+import '../../core/data/roadmap_catalog.dart';
 import '../../core/services/progress_service.dart';
 import '../../core/services/user_prefs.dart';
 import '../../core/utils/app_spacing.dart';
@@ -56,13 +57,15 @@ class _HomeScreenState extends State<HomeScreen> {
     });
     try {
       final statuses = await ProgressService.getAllStatuses();
+      final career = await UserPrefs.getCareer();
+      final roadmap = roadmapForCareer(career);
       final progress = ProgressService.calculateRoadmapProgress(
-        cybersecurityFundamentalsRoadmap,
+        roadmap,
         statuses,
       );
       RoadmapTopic? nextTopic;
       String? stageTitle;
-      for (final stage in cybersecurityFundamentalsRoadmap.stages) {
+      for (final stage in roadmap.stages) {
         for (final topic in stage.topics) {
           if (statuses[topic.id] != ProgressService.completed) {
             nextTopic = topic;

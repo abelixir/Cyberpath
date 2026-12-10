@@ -1,0 +1,24 @@
+import 'package:cyberpath/core/services/progress_service.dart';
+import 'package:cyberpath/features/home/home_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  testWidgets('progress and continue learning use the selected roadmap', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'user_career': 'Networking Fundamentals',
+      'topic_status_net_intro_computer_networks': ProgressService.completed,
+      'topic_status_what_is_cybersecurity': ProgressService.completed,
+    });
+
+    await tester.pumpWidget(const MaterialApp(home: HomeScreen()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Network Components'), findsOneWidget);
+    expect(find.text('1 topics completed'), findsOneWidget);
+    expect(find.text('What Is Cybersecurity?'), findsNothing);
+  });
+}

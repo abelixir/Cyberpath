@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/data/cybersecurity_fundamentals_roadmap.dart';
+import '../../core/data/roadmap_catalog.dart';
 import '../../core/services/progress_service.dart';
 import '../../core/utils/app_spacing.dart';
 
@@ -420,12 +421,7 @@ List<_LearningResource> _resourcesForTopic(RoadmapTopic topic) => [
 }
 
 String _topicTitle(String topicId) {
-  for (final stage in cybersecurityFundamentalsRoadmap.stages) {
-    for (final topic in stage.topics) {
-      if (topic.id == topicId) return topic.title;
-    }
-  }
-  return topicId.replaceAll('_', ' ');
+  return topicTitleForId(topicId) ?? topicId.replaceAll('_', ' ');
 }
 
 class _SectionHeading extends StatelessWidget {
