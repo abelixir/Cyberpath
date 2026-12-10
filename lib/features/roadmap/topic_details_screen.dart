@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/data/cybersecurity_fundamentals_roadmap.dart';
@@ -18,9 +19,14 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
   String _status = ProgressService.notStarted;
   bool _isLoading = true;
   bool _isSaving = false;
+  bool _isSavingNotes = false;
+  bool _notesSaved = false;
   Object? _loadError;
+  Object? _notesError;
+  final TextEditingController _notesController = TextEditingController();
 
   RoadmapTopic get topic => widget.topic;
+  String get _notesKey => 'topic_notes_${topic.id}';
 
   @override
   void initState() {
@@ -31,9 +37,12 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
   Future<void> _loadStatus() async {
     try {
       final status = await ProgressService.getTopicStatus(topic.id);
+      final prefs = await SharedPreferences.getInstance();
+      final notes = prefs.getString(_notesKey) ?? '';
       if (!mounted) return;
       setState(() {
         _status = status;
+        _notesController.text = notes;
         _isLoading = false;
       });
     } on Exception catch (error) {
@@ -41,6 +50,33 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
       setState(() {
         _loadError = error;
         _isLoading = false;
+      });
+    }
+  }
+
+  Future<void> _saveNotes() async {
+    setState(() {
+      _isSavingNotes = true;
+      _notesSaved = false;
+      _notesError = null;
+    });
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = await prefs.setString(_notesKey, _notesController.text);
+      if (!saved) {
+        throw Exception('Unable to save notes for "${topic.title}".');
+      }
+      if (!mounted) return;
+      setState(() {
+        _isSavingNotes = false;
+        _notesSaved = true;
+      });
+    } on Exception catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _isSavingNotes = false;
+        _notesError = error;
       });
     }
   }
@@ -71,9 +107,17 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
   }
 
   @override
+  void dispose() {
+    _notesController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final statusPresentation = _statusPresentation(_status);
+    final activities = _practicalActivitiesFor(topic);
+    final resources = _resourcesForTopic(topic);
 
     return Scaffold(
       appBar: AppBar(title: Text(topic.title)),
@@ -147,6 +191,32 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
                 ),
                 const SizedBox(height: AppSpacing.large),
 
+                // Practical Activities
+                const _SectionHeading(title: 'Practical Activities'),
+                const SizedBox(height: AppSpacing.small),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.medium),
+                    child: Column(
+                      children: [
+                        for (
+                          var index = 0;
+                          index < activities.length;
+                          index++
+                        ) ...[
+                          _PracticalActivityRow(
+                            number: index + 1,
+                            activity: activities[index],
+                          ),
+                          if (index != activities.length - 1)
+                            const Divider(height: AppSpacing.medium),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.large),
+
                 if (topic.prerequisites.isNotEmpty) ...[
                   const _SectionHeading(title: 'Prerequisites'),
                   const SizedBox(height: AppSpacing.small),
@@ -167,54 +237,81 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
                   const SizedBox(height: AppSpacing.large),
                 ],
 
-                // Resources (placeholder for now)
+                // Learning Resources
                 const _SectionHeading(title: 'Learning Resources'),
                 const SizedBox(height: AppSpacing.small),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.medium),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.link_rounded,
-                          color: AppColors.textSecondary,
-                        ),
-                        const SizedBox(width: AppSpacing.small),
-                        Expanded(
-                          child: Text(
-                            'Curated resources will be added here soon.',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                for (var index = 0; index < resources.length; index++) ...[
+                  _LearningResourceCard(resource: resources[index]),
+                  if (index != resources.length - 1)
+                    const SizedBox(height: AppSpacing.small),
+                ],
                 const SizedBox(height: AppSpacing.large),
 
-                // Notes placeholder
+                // My Notes
                 const _SectionHeading(title: 'My Notes'),
                 const SizedBox(height: AppSpacing.small),
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.medium),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Icon(
-                          Icons.edit_note_rounded,
-                          color: AppColors.textSecondary,
-                        ),
-                        const SizedBox(width: AppSpacing.small),
-                        Expanded(
-                          child: Text(
-                            'Add your notes here...',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: AppColors.textSecondary,
-                            ),
+                        TextField(
+                          controller: _notesController,
+                          enabled: !_isSavingNotes,
+                          minLines: 4,
+                          maxLines: 8,
+                          textCapitalization: TextCapitalization.sentences,
+                          decoration: const InputDecoration(
+                            hintText: 'Write your notes for this topic...',
+                            alignLabelWithHint: true,
+                            border: OutlineInputBorder(),
                           ),
+                          onChanged: (_) {
+                            setState(() {
+                              _notesSaved = false;
+                              _notesError = null;
+                            });
+                          },
+                        ),
+                        const SizedBox(height: AppSpacing.small),
+                        Row(
+                          children: [
+                            FilledButton.icon(
+                              onPressed: _isLoading || _isSavingNotes
+                                  ? null
+                                  : _saveNotes,
+                              icon: _isSavingNotes
+                                  ? const SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : const Icon(Icons.save_outlined, size: 18),
+                              label: Text(
+                                _isSavingNotes ? 'Saving...' : 'Save Notes',
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.small),
+                            if (_notesSaved)
+                              Text(
+                                'Notes saved',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: AppColors.secondary,
+                                ),
+                              )
+                            else if (_notesError != null)
+                              Expanded(
+                                child: Text(
+                                  'Unable to save notes: $_notesError',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.error,
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
                       ],
                     ),
@@ -258,6 +355,44 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
     );
   }
 }
+
+List<String> _practicalActivitiesFor(RoadmapTopic topic) {
+  final firstObjective = topic.objectives.isEmpty
+      ? 'one key idea from ${topic.title}'
+      : topic.objectives.first;
+  return [
+    'Create a quick reference sheet for ${topic.title} using the learning objectives above.',
+    'Explain "$firstObjective" in your own words and include a real-world example.',
+    'Write three review questions about this topic, answer them without notes, then check what to revisit.',
+  ];
+}
+
+List<_LearningResource> _resourcesForTopic(RoadmapTopic topic) => [
+  _LearningResource(
+    title: 'CISA Cybersecurity Guidance',
+    description:
+        'Read practical guidance related to ${topic.title} and how it supports safer everyday security.',
+    type: 'Article',
+  ),
+  _LearningResource(
+    title: 'TryHackMe: Pre Security',
+    description:
+        'Explore a beginner-friendly guided exercise that reinforces concepts from ${topic.title}.',
+    type: 'Lab',
+  ),
+  _LearningResource(
+    title: 'Cisco Networking Academy',
+    description:
+        'Watch introductory lessons and revisit the core ideas behind ${topic.title}.',
+    type: 'Video',
+  ),
+  _LearningResource(
+    title: 'NIST Cybersecurity Framework',
+    description:
+        'Consult official documentation and connect ${topic.title} to broader security practices.',
+    type: 'Documentation',
+  ),
+];
 
 ({String label, Color color, IconData icon}) _statusPresentation(
   String status,
@@ -399,36 +534,134 @@ class _PrerequisiteRow extends StatelessWidget {
     );
   }
 }
-@workspace
 
-Continue improving CyberPath.
+class _PracticalActivityRow extends StatelessWidget {
+  const _PracticalActivityRow({required this.number, required this.activity});
 
-Current good state:
-- ProgressService has calculateRoadmapProgress
-- ProgressScreen is working well with real data
-- Topic status system works
+  final int number;
+  final String activity;
 
-GOAL:
-Make the HomeScreen overall progress and quick stats fully real and consistent with ProgressScreen.
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.small),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 26,
+            height: 26,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(99),
+            ),
+            child: Text(
+              '$number',
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: AppColors.primary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.small),
+          Expanded(
+            child: Text(
+              activity,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(height: 1.45),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
-Please do the following:
+class _LearningResource {
+  const _LearningResource({
+    required this.title,
+    required this.description,
+    required this.type,
+  });
 
-1. Update HomeScreen (lib/features/home/home_screen.dart)
-   - Load overall progress using ProgressService.calculateRoadmapProgress (same as ProgressScreen)
-   - Make the Overall Progress card show real percentage and real completed topics count
-   - Make the Quick Stats row show:
-     - Completed topics (real number)
-     - In Progress topics (real number)
-     - You can keep Study Time as 0h for now
-   - When the user returns from TopicDetailsScreen, refresh the progress numbers (same way Continue Learning already refreshes)
+  final String title;
+  final String description;
+  final String type;
+}
 
-2. Keep the design exactly the same (cards, colors, spacing).
+class _LearningResourceCard extends StatelessWidget {
+  const _LearningResourceCard({required this.resource});
 
-3. Make sure both Home and Progress screens use the same calculation so numbers always match.
+  final _LearningResource resource;
 
-Important:
-- Do not break existing Continue Learning functionality
-- Keep code clean and consistent with current style
-- No new packages
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final icon = switch (resource.type) {
+      'Lab' => Icons.science_outlined,
+      'Video' => Icons.play_circle_outline_rounded,
+      'Documentation' => Icons.menu_book_outlined,
+      _ => Icons.article_outlined,
+    };
 
-After changes, list the files you modified.
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.medium),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: AppColors.primary),
+            const SizedBox(width: AppSpacing.small),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          resource.title,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.small),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                        child: Text(
+                          resource.type,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    resource.description,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
