@@ -45,6 +45,22 @@ class ProgressService {
     return statuses;
   }
 
+  static Future<void> clearAllStatuses() async {
+    final prefs = await SharedPreferences.getInstance();
+    final statusKeys = prefs
+        .getKeys()
+        .where((key) => key.startsWith(_topicStatusPrefix))
+        .toList();
+    for (final key in statusKeys) {
+      final removed = await prefs.remove(key);
+      if (!removed) {
+        throw Exception(
+          'Unable to reset progress for topic "${key.substring(_topicStatusPrefix.length)}".',
+        );
+      }
+    }
+  }
+
   static Future<int> getCompletedCount(Iterable<RoadmapTopic> topics) async {
     final statuses = await getAllStatuses();
     return topics.where((topic) => statuses[topic.id] == completed).length;

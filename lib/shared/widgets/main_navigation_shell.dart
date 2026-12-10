@@ -17,6 +17,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
   int _selectedIndex = 0;
   int _homeRefresh = 0;
   int _progressRefresh = 0;
+  int _profileRefresh = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +26,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
       const RoadmapScreen(),
       const ScheduleScreen(),
       ProgressScreen(key: ValueKey('progress-$_progressRefresh')),
-      const ProfileScreen(),
+      ProfileScreen(key: ValueKey('profile-$_profileRefresh')),
     ];
 
     return Scaffold(
@@ -37,6 +38,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
             _selectedIndex = index;
             if (index == 0) _homeRefresh++;
             if (index == 3) _progressRefresh++;
+            if (index == 4) _profileRefresh++;
           });
         },
         destinations: const [

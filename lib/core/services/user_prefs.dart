@@ -53,6 +53,19 @@ class UserPrefs {
     return level == null || level.isEmpty ? 'Complete Beginner' : level;
   }
 
+  static Future<void> saveName(String name) async {
+    final trimmedName = name.trim();
+    if (trimmedName.isEmpty) {
+      throw ArgumentError.value(name, 'name', 'Must not be empty.');
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    final saved = await prefs.setString(_keyName, trimmedName);
+    if (!saved) {
+      throw Exception('Unable to save your name.');
+    }
+  }
+
   static Future<void> clear() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();

@@ -78,6 +78,19 @@ void main() {
     expect(progress.stages.first.completionPercent, 25);
   });
 
+  test('clears topic statuses without removing other preferences', () async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('topic_status_topic-1', ProgressService.completed);
+    await prefs.setString('user_name', 'Learner');
+    await prefs.setString('topic_notes_topic-1', 'Keep these notes.');
+
+    await ProgressService.clearAllStatuses();
+
+    expect(prefs.getString('topic_status_topic-1'), isNull);
+    expect(prefs.getString('user_name'), 'Learner');
+    expect(prefs.getString('topic_notes_topic-1'), 'Keep these notes.');
+  });
+
   test('rejects unknown status values', () {
     expect(
       () => ProgressService.setTopicStatus('topic-1', 'unknown'),
