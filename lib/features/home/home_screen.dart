@@ -22,6 +22,7 @@ class _HomeScreenState extends State<HomeScreen> {
   RoadmapTopic? _nextTopic;
   String? _nextStageTitle;
   String _nextTopicStatus = ProgressService.notStarted;
+  RoadmapProgress? _roadmapProgress;
   bool _loadingNextTopic = true;
   Object? _nextTopicError;
 
@@ -48,8 +49,17 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _loadNextTopic() async {
+    setState(() {
+      _loadingNextTopic = true;
+      _nextTopicError = null;
+      _roadmapProgress = null;
+    });
     try {
       final statuses = await ProgressService.getAllStatuses();
+      final progress = ProgressService.calculateRoadmapProgress(
+        cybersecurityFundamentalsRoadmap,
+        statuses,
+      );
       RoadmapTopic? nextTopic;
       String? stageTitle;
       for (final stage in cybersecurityFundamentalsRoadmap.stages) {
@@ -67,6 +77,7 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() {
         _nextTopic = nextTopic;
         _nextStageTitle = stageTitle;
+        _roadmapProgress = progress;
         _nextTopicStatus = nextTopic == null
             ? ProgressService.completed
             : statuses[nextTopic.id] ?? ProgressService.notStarted;
@@ -126,7 +137,11 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: AppSpacing.medium),
 
             // Overall Progress
-            const _OverallProgressCard(),
+            _OverallProgressCard(
+              progress: _roadmapProgress,
+              isLoading: _loadingNextTopic,
+              error: _nextTopicError,
+            ),
             const SizedBox(height: AppSpacing.medium),
 
             // Continue Learning
@@ -148,7 +163,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: AppSpacing.medium),
-            const _QuickStatsRow(),
+            _QuickStatsRow(completedCount: _roadmapProgress?.completedTopics),
             const SizedBox(height: AppSpacing.large),
 
             // Recommendation
@@ -230,10 +245,19 @@ class _CareerCard extends StatelessWidget {
 }
 
 class _OverallProgressCard extends StatelessWidget {
-  const _OverallProgressCard();
+  const _OverallProgressCard({
+    required this.progress,
+    required this.isLoading,
+    required this.error,
+  });
+
+  final RoadmapProgress? progress;
+  final bool isLoading;
+  final Object? error;
 
   @override
   Widget build(BuildContext context) {
+    final value = progress;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.medium),
@@ -249,32 +273,44 @@ class _OverallProgressCard extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                Text(
-                  '0%',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w700,
+                if (value != null)
+                  Text(
+                    '${value.completionPercent}%',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
               ],
             ),
             const SizedBox(height: AppSpacing.medium),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(99),
-              child: const LinearProgressIndicator(
-                value: 0.0,
-                minHeight: 8,
-                backgroundColor: AppColors.background,
-                valueColor: AlwaysStoppedAnimation(AppColors.primary),
+            if (isLoading)
+              const LinearProgressIndicator()
+            else if (error != null)
+              Text(
+                'Unable to load progress: $error',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.error,
+                ),
+              )
+            else ...[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(99),
+                child: LinearProgressIndicator(
+                  value: value?.completion ?? 0,
+                  minHeight: 8,
+                  backgroundColor: AppColors.background,
+                  valueColor: const AlwaysStoppedAnimation(AppColors.primary),
+                ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.small),
-            Text(
-              '0 topics completed',
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
-            ),
+              const SizedBox(height: AppSpacing.small),
+              Text(
+                '${value!.completedTopics} topics completed',
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+              ),
+            ],
           ],
         ),
       ),
@@ -393,14 +429,16 @@ class _ContinueLearningCard extends StatelessWidget {
 }
 
 class _QuickStatsRow extends StatelessWidget {
-  const _QuickStatsRow();
+  const _QuickStatsRow({required this.completedCount});
+
+  final int? completedCount;
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
+    return Row(
       children: [
         Expanded(
-          child: _QuickStatCard(
+          child: const _QuickStatCard(
             icon: Icons.schedule_rounded,
             value: '0h',
             label: 'Study Time',
@@ -410,13 +448,13 @@ class _QuickStatsRow extends StatelessWidget {
         Expanded(
           child: _QuickStatCard(
             icon: Icons.check_circle_outline_rounded,
-            value: '0',
+            value: completedCount?.toString() ?? '—',
             label: 'Completed',
           ),
         ),
         SizedBox(width: AppSpacing.small),
         Expanded(
-          child: _QuickStatCard(
+          child: const _QuickStatCard(
             icon: Icons.local_fire_department_outlined,
             value: '0',
             label: 'Streak',

@@ -15,23 +15,29 @@ class MainNavigationShell extends StatefulWidget {
 
 class _MainNavigationShellState extends State<MainNavigationShell> {
   int _selectedIndex = 0;
-
-  static const _screens = <Widget>[
-    HomeScreen(),
-    RoadmapScreen(),
-    ScheduleScreen(),
-    ProgressScreen(),
-    ProfileScreen(),
-  ];
+  int _homeRefresh = 0;
+  int _progressRefresh = 0;
 
   @override
   Widget build(BuildContext context) {
+    final screens = <Widget>[
+      HomeScreen(key: ValueKey('home-$_homeRefresh')),
+      const RoadmapScreen(),
+      const ScheduleScreen(),
+      ProgressScreen(key: ValueKey('progress-$_progressRefresh')),
+      const ProfileScreen(),
+    ];
+
     return Scaffold(
-      body: IndexedStack(index: _selectedIndex, children: _screens),
+      body: IndexedStack(index: _selectedIndex, children: screens),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) {
-          setState(() => _selectedIndex = index);
+          setState(() {
+            _selectedIndex = index;
+            if (index == 0) _homeRefresh++;
+            if (index == 3) _progressRefresh++;
+          });
         },
         destinations: const [
           NavigationDestination(

@@ -58,6 +58,26 @@ void main() {
     expect(await ProgressService.getCompletedCount(topics), 1);
   });
 
+  test('calculates overall and per-stage roadmap progress', () {
+    final progress = ProgressService.calculateRoadmapProgress(
+      cybersecurityFundamentalsRoadmap,
+      {
+        'what_is_cybersecurity': ProgressService.completed,
+        'cia_triad': ProgressService.inProgress,
+      },
+    );
+
+    expect(progress.totalTopics, 11);
+    expect(progress.completedTopics, 1);
+    expect(progress.inProgressTopics, 1);
+    expect(progress.remainingTopics, 9);
+    expect(progress.completionPercent, 9);
+    expect(progress.stages.first.totalTopics, 4);
+    expect(progress.stages.first.completedTopics, 1);
+    expect(progress.stages.first.inProgressTopics, 1);
+    expect(progress.stages.first.completionPercent, 25);
+  });
+
   test('rejects unknown status values', () {
     expect(
       () => ProgressService.setTopicStatus('topic-1', 'unknown'),

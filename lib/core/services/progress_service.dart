@@ -49,4 +49,79 @@ class ProgressService {
     final statuses = await getAllStatuses();
     return topics.where((topic) => statuses[topic.id] == completed).length;
   }
+
+  static RoadmapProgress calculateRoadmapProgress(
+    CareerRoadmap roadmap,
+    Map<String, String> statuses,
+  ) {
+    final stages = roadmap.stages.map((stage) {
+      final completedTopics = stage.topics
+          .where((topic) => statuses[topic.id] == completed)
+          .length;
+      final inProgressTopics = stage.topics
+          .where((topic) => statuses[topic.id] == inProgress)
+          .length;
+      return RoadmapStageProgress(
+        title: stage.title,
+        totalTopics: stage.topics.length,
+        completedTopics: completedTopics,
+        inProgressTopics: inProgressTopics,
+      );
+    }).toList();
+
+    final totalTopics = stages.fold<int>(
+      0,
+      (total, stage) => total + stage.totalTopics,
+    );
+    final completedTopics = stages.fold<int>(
+      0,
+      (total, stage) => total + stage.completedTopics,
+    );
+    final inProgressTopics = stages.fold<int>(
+      0,
+      (total, stage) => total + stage.inProgressTopics,
+    );
+
+    return RoadmapProgress(
+      totalTopics: totalTopics,
+      completedTopics: completedTopics,
+      inProgressTopics: inProgressTopics,
+      stages: stages,
+    );
+  }
+}
+
+class RoadmapProgress {
+  const RoadmapProgress({
+    required this.totalTopics,
+    required this.completedTopics,
+    required this.inProgressTopics,
+    required this.stages,
+  });
+
+  final int totalTopics;
+  final int completedTopics;
+  final int inProgressTopics;
+  final List<RoadmapStageProgress> stages;
+
+  int get remainingTopics => totalTopics - completedTopics - inProgressTopics;
+  double get completion => totalTopics == 0 ? 0 : completedTopics / totalTopics;
+  int get completionPercent => (completion * 100).round();
+}
+
+class RoadmapStageProgress {
+  const RoadmapStageProgress({
+    required this.title,
+    required this.totalTopics,
+    required this.completedTopics,
+    required this.inProgressTopics,
+  });
+
+  final String title;
+  final int totalTopics;
+  final int completedTopics;
+  final int inProgressTopics;
+
+  double get completion => totalTopics == 0 ? 0 : completedTopics / totalTopics;
+  int get completionPercent => (completion * 100).round();
 }
