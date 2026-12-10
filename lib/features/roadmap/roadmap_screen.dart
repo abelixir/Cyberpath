@@ -9,7 +9,9 @@ import '../../core/utils/app_spacing.dart';
 import 'topic_details_screen.dart';
 
 class RoadmapScreen extends StatefulWidget {
-  const RoadmapScreen({super.key});
+  const RoadmapScreen({super.key, this.refreshToken = 0});
+
+  final int refreshToken;
 
   @override
   State<RoadmapScreen> createState() => _RoadmapScreenState();
@@ -18,6 +20,7 @@ class RoadmapScreen extends StatefulWidget {
 class _RoadmapScreenState extends State<RoadmapScreen> {
   Map<String, String> _statuses = {};
   CareerRoadmap? _roadmap;
+  String _career = '';
   bool _isLoading = true;
   Object? _loadError;
 
@@ -27,6 +30,12 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
     _loadStatuses();
   }
 
+  @override
+  void didUpdateWidget(RoadmapScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.refreshToken != widget.refreshToken) _loadStatuses();
+  }
+
   Future<void> _loadStatuses() async {
     try {
       final career = await UserPrefs.getCareer();
@@ -34,6 +43,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
       final roadmap = roadmapForCareer(career);
       if (!mounted) return;
       setState(() {
+        _career = career;
         _statuses = statuses;
         _roadmap = roadmap;
         _isLoading = false;
@@ -74,6 +84,18 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
           : ListView(
               padding: const EdgeInsets.all(AppSpacing.medium),
               children: [
+                if (comingSoonCareers.contains(_career)) ...[
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.info_outline_rounded),
+                      title: Text('$_career is coming soon'),
+                      subtitle: const Text(
+                        'Showing Cybersecurity Fundamentals for now.',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.medium),
+                ],
                 Text(
                   roadmap!.title,
                   style: theme.textTheme.headlineSmall?.copyWith(

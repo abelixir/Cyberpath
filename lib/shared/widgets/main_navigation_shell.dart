@@ -16,6 +16,8 @@ class MainNavigationShell extends StatefulWidget {
 class _MainNavigationShellState extends State<MainNavigationShell> {
   int _selectedIndex = 0;
   int _homeRefresh = 0;
+  int _roadmapRefresh = 0;
+  int _scheduleRefresh = 0;
   int _progressRefresh = 0;
   int _profileRefresh = 0;
 
@@ -23,8 +25,8 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
   Widget build(BuildContext context) {
     final screens = <Widget>[
       HomeScreen(key: ValueKey('home-$_homeRefresh')),
-      const RoadmapScreen(),
-      const ScheduleScreen(),
+      RoadmapScreen(refreshToken: _roadmapRefresh),
+      ScheduleScreen(key: ValueKey('schedule-$_scheduleRefresh')),
       ProgressScreen(key: ValueKey('progress-$_progressRefresh')),
       ProfileScreen(key: ValueKey('profile-$_profileRefresh')),
     ];
@@ -37,6 +39,8 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
           setState(() {
             _selectedIndex = index;
             if (index == 0) _homeRefresh++;
+            if (index == 1) _roadmapRefresh++;
+            if (index == 2) _scheduleRefresh++;
             if (index == 3) _progressRefresh++;
             if (index == 4) _profileRefresh++;
           });

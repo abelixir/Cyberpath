@@ -8,16 +8,18 @@ const _cataloguedRoadmaps = [
   penetrationTestingRoadmap,
 ];
 
+const comingSoonCareers = {
+  'SOC Analyst / Blue Team',
+  'Web Application Security',
+  'Linux and System Administration',
+};
+
 CareerRoadmap roadmapForCareer(String careerName) {
   switch (careerName) {
     case 'Networking Fundamentals':
       return networkingFundamentalsRoadmap;
     case 'Penetration Testing':
       return penetrationTestingRoadmap;
-    case 'Cybersecurity Fundamentals':
-    case 'SOC Analyst / Blue Team':
-    case 'Web Application Security':
-    case 'Linux and System Administration':
     default:
       return cybersecurityFundamentalsRoadmap;
   }
