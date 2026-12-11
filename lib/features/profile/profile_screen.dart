@@ -7,6 +7,13 @@ import '../../core/services/schedule_service.dart';
 import '../../core/services/user_prefs.dart';
 import '../../core/utils/app_spacing.dart';
 
+const _careers = [
+  'Cybersecurity Fundamentals',
+  'Networking Fundamentals',
+  'Penetration Testing',
+];
+const _levels = ['Complete Beginner', 'Some Knowledge', 'Intermediate'];
+
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
@@ -15,29 +22,6 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  static const _settings = [
-    _ProfileSetting(
-      title: 'Edit Profile',
-      subtitle: 'Update your display name',
-      icon: Icons.person_outline_rounded,
-    ),
-    _ProfileSetting(
-      title: 'Learning Preferences',
-      subtitle: 'Manage your goals and learning path',
-      icon: Icons.tune_rounded,
-    ),
-    _ProfileSetting(
-      title: 'Notifications',
-      subtitle: 'Choose which reminders you receive',
-      icon: Icons.notifications_none_rounded,
-    ),
-    _ProfileSetting(
-      title: 'Account Settings',
-      subtitle: 'Security and account preferences',
-      icon: Icons.manage_accounts_outlined,
-    ),
-  ];
-
   String _name = 'Learner';
   String _career = 'Cybersecurity Fundamentals';
   String _level = 'Complete Beginner';
@@ -50,37 +34,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void initState() {
     super.initState();
-    _loadProfileData();
+    _load();
   }
 
-  Future<void> _loadProfileData({bool showLoading = false}) async {
-    if (showLoading) {
-      setState(() {
-        _isLoading = true;
-        _loadError = null;
-      });
-    }
-
+  Future<void> _load() async {
     try {
       final name = await UserPrefs.getName();
       final career = await UserPrefs.getCareer();
       final level = await UserPrefs.getLevel();
       final statuses = await ProgressService.getAllStatuses();
       final sessions = await ScheduleService.getSessions();
-      final progress = ProgressService.calculateRoadmapProgress(
-        roadmapForCareer(career),
-        statuses,
-      );
       if (!mounted) return;
       setState(() {
         _name = name;
         _career = career;
         _level = level;
-        _progress = progress;
+        _progress = ProgressService.calculateRoadmapProgress(
+          roadmapForCareer(career),
+          statuses,
+        );
         _totalSessions = sessions.length;
-        _completedSessions = sessions
-            .where((session) => session.isCompleted)
-            .length;
+        _completedSessions = sessions.where((s) => s.isCompleted).length;
         _isLoading = false;
         _loadError = null;
       });
@@ -93,23 +67,113 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
   Future<void> _editName() async {
+    var value = _name;
     final name = await showDialog<String>(
       context: context,
-      builder: (_) => _EditNameDialog(initialName: _name),
+      builder: (context) => AlertDialog(
+        title: const Text('Edit name'),
+        content: TextFormField(
+          initialValue: _name,
+          autofocus: true,
+          textCapitalization: TextCapitalization.words,
+          decoration: const InputDecoration(labelText: 'Name'),
+          onChanged: (text) => value = text,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, value.trim()),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
     );
-    if (name == null) return;
+    if (name == null || name.isEmpty) return;
 
     try {
       await UserPrefs.saveName(name);
-      if (!mounted) return;
-      setState(() => _name = name.trim());
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('Name updated.')));
+      await _load();
+      if (mounted) _showMessage('Name updated.');
     } on Exception catch (error) {
-      if (!mounted) return;
-      _showError('Unable to update your name: $error');
+      if (mounted) _showMessage('Unable to update your name: $error');
+    }
+  }
+
+  Future<void> _editPreferences() async {
+    var career = _careers.contains(_career) ? _career : _careers.first;
+    var level = _levels.contains(_level) ? _level : _levels.first;
+
+    DropdownButton<String> dropdown(
+      String value,
+      List<String> options,
+      ValueChanged<String?> onChanged,
+    ) {
+      return DropdownButton<String>(
+        value: value,
+        isExpanded: true,
+        items: [
+          for (final option in options)
+            DropdownMenuItem(value: option, child: Text(option)),
+        ],
+        onChanged: onChanged,
+      );
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Learning preferences'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Career path'),
+              dropdown(career, _careers, (v) {
+                setDialogState(() => career = v!);
+              }),
+              const SizedBox(height: AppSpacing.medium),
+              const Text('Experience level'),
+              dropdown(level, _levels, (v) {
+                setDialogState(() => level = v!);
+              }),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (confirmed != true) return;
+
+    try {
+      await UserPrefs.saveOnboarding(
+        name: _name,
+        career: career,
+        level: level,
+      );
+      await _load();
+      if (mounted) _showMessage('Preferences updated.');
+    } on Exception catch (error) {
+      if (mounted) _showMessage('Unable to save preferences: $error');
     }
   }
 
@@ -117,9 +181,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Reset topic progress?'),
+        title: const Text('Reset progress?'),
         content: const Text(
-          'This clears all saved topic statuses. Your profile and scheduled sessions will be kept.',
+          'This deletes all topic statuses and topic notes. Your profile and scheduled sessions will be kept.',
         ),
         actions: [
           TextButton(
@@ -137,109 +201,57 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     try {
       await ProgressService.clearAllStatuses();
-      if (!mounted) return;
-      setState(() {
-        _progress = ProgressService.calculateRoadmapProgress(
-          roadmapForCareer(_career),
-          const {},
-        );
-      });
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(content: Text('Topic progress has been reset.')),
-        );
+      await _load();
+      if (mounted) _showMessage('Progress and notes have been reset.');
     } on Exception catch (error) {
-      if (!mounted) return;
-      _showError('Unable to reset topic progress: $error');
+      if (mounted) _showMessage('Unable to reset progress: $error');
     }
-  }
-
-  void _showError(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Scaffold(
       appBar: AppBar(title: const Text('Profile')),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _loadError != null
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.medium),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text('Unable to load your profile: $_loadError'),
-                    const SizedBox(height: AppSpacing.medium),
-                    OutlinedButton.icon(
-                      onPressed: () => _loadProfileData(showLoading: true),
-                      icon: const Icon(Icons.refresh_rounded),
-                      label: const Text('Try again'),
-                    ),
-                  ],
-                ),
-              ),
-            )
-          : _buildProfile(theme),
+          ? Center(child: Text('Unable to load your profile: $_loadError'))
+          : _buildProfile(Theme.of(context)),
     );
   }
 
   Widget _buildProfile(ThemeData theme) {
     final progress = _progress!;
+    final heading = theme.textTheme.titleMedium?.copyWith(
+      fontWeight: FontWeight.w600,
+    );
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: AppColors.textSecondary,
+    );
 
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.medium),
       children: [
         Card(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.medium),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 30,
-                  backgroundColor: AppColors.primary.withValues(alpha: 0.14),
-                  child: Text(
-                    _initialsFor(_name),
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+          child: ListTile(
+            contentPadding: const EdgeInsets.all(AppSpacing.medium),
+            leading: CircleAvatar(
+              radius: 28,
+              backgroundColor: AppColors.primary.withValues(alpha: 0.14),
+              child: Text(
+                _initialsFor(_name),
+                style: const TextStyle(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w700,
                 ),
-                const SizedBox(width: AppSpacing.medium),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _name,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        _level,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Edit name',
-                  onPressed: _editName,
-                  icon: const Icon(Icons.edit_outlined),
-                ),
-              ],
+              ),
+            ),
+            title: Text(_name, style: heading),
+            subtitle: Text(_level, style: muted),
+            trailing: IconButton(
+              tooltip: 'Edit name',
+              onPressed: _editName,
+              icon: const Icon(Icons.edit_outlined),
             ),
           ),
         ),
@@ -250,130 +262,62 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'CURRENT CAREER',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: AppColors.textSecondary,
-                    letterSpacing: 0.8,
-                  ),
-                ),
+                Text('CURRENT CAREER', style: muted),
                 const SizedBox(height: AppSpacing.small),
-                Row(
-                  children: [
-                    Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(13),
-                      ),
-                      child: const Icon(
-                        Icons.security_rounded,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.medium),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _career,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Experience: $_level',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                Text(_career, style: heading),
                 const SizedBox(height: AppSpacing.medium),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(99),
-                  child: LinearProgressIndicator(
-                    value: progress.completion,
-                    minHeight: 6,
-                    backgroundColor: AppColors.background,
-                    valueColor: const AlwaysStoppedAnimation(AppColors.primary),
-                  ),
+                LinearProgressIndicator(
+                  value: progress.completion,
+                  minHeight: 6,
+                  backgroundColor: AppColors.background,
                 ),
                 const SizedBox(height: AppSpacing.small),
                 Text(
                   '${progress.completionPercent}% roadmap progress · ${progress.completedTopics} of ${progress.totalTopics} topics completed',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
+                  style: muted,
                 ),
               ],
             ),
           ),
         ),
         const SizedBox(height: AppSpacing.large),
-        Text(
-          'Learning statistics',
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.medium),
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          crossAxisSpacing: AppSpacing.small,
-          mainAxisSpacing: AppSpacing.small,
-          childAspectRatio: 1.55,
-          children: [
-            _ProfileStatCard(
-              icon: Icons.check_circle_outline_rounded,
-              value: '${progress.completedTopics}',
-              label: 'Completed topics',
-            ),
-            _ProfileStatCard(
-              icon: Icons.play_circle_outline_rounded,
-              value: '${progress.inProgressTopics}',
-              label: 'In-progress topics',
-            ),
-            _ProfileStatCard(
-              icon: Icons.event_note_outlined,
-              value: '$_totalSessions',
-              label: 'Study sessions',
-            ),
-            _ProfileStatCard(
-              icon: Icons.task_alt_rounded,
-              value: '$_completedSessions',
-              label: 'Completed sessions',
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.large),
-        Text(
-          'Settings',
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        Text('Learning statistics', style: heading),
         const SizedBox(height: AppSpacing.medium),
         Card(
           child: Column(
             children: [
-              for (var index = 0; index < _settings.length; index++) ...[
-                _SettingTile(
-                  setting: _settings[index],
-                  onTap: index == 0 ? _editName : null,
+              for (final stat in [
+                ('Completed topics', progress.completedTopics),
+                ('In-progress topics', progress.inProgressTopics),
+                ('Study sessions', _totalSessions),
+                ('Completed sessions', _completedSessions),
+              ])
+                ListTile(
+                  dense: true,
+                  title: Text(stat.$1),
+                  trailing: Text('${stat.$2}', style: heading),
                 ),
-                if (index != _settings.length - 1)
-                  const Divider(height: 1, indent: 56),
-              ],
-              const Divider(height: 1, indent: 56),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.large),
+        Text('Settings', style: heading),
+        const SizedBox(height: AppSpacing.medium),
+        Card(
+          child: Column(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.person_outline_rounded),
+                title: const Text('Edit Profile'),
+                subtitle: Text('Update your display name', style: muted),
+                onTap: _editName,
+              ),
+              ListTile(
+                leading: const Icon(Icons.tune_rounded),
+                title: const Text('Learning Preferences'),
+                subtitle: Text('Change career path and level', style: muted),
+                onTap: _editPreferences,
+              ),
               ListTile(
                 leading: Icon(
                   Icons.restart_alt_rounded,
@@ -381,139 +325,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 title: Text(
                   'Reset Progress',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.error,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: TextStyle(color: theme.colorScheme.error),
                 ),
-                subtitle: Text(
-                  'Clear saved topic statuses',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
+                subtitle: Text('Delete topic statuses and notes', style: muted),
                 onTap: _resetProgress,
-              ),
-              const Divider(height: 1, indent: 56),
-              ListTile(
-                leading: Icon(
-                  Icons.logout_rounded,
-                  color: theme.colorScheme.error,
-                ),
-                title: Text(
-                  'Logout',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.error,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.medium),
       ],
-    );
-  }
-}
-
-class _EditNameDialog extends StatefulWidget {
-  const _EditNameDialog({required this.initialName});
-
-  final String initialName;
-
-  @override
-  State<_EditNameDialog> createState() => _EditNameDialogState();
-}
-
-class _EditNameDialogState extends State<_EditNameDialog> {
-  final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController(text: widget.initialName);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Edit name'),
-      content: Form(
-        key: _formKey,
-        child: TextFormField(
-          controller: _controller,
-          autofocus: true,
-          textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(labelText: 'Name'),
-          validator: (value) =>
-              value == null || value.trim().isEmpty ? 'Enter your name.' : null,
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: () {
-            if (!_formKey.currentState!.validate()) return;
-            Navigator.pop(context, _controller.text.trim());
-          },
-          child: const Text('Save'),
-        ),
-      ],
-    );
-  }
-}
-
-class _ProfileStatCard extends StatelessWidget {
-  const _ProfileStatCard({
-    required this.icon,
-    required this.value,
-    required this.label,
-  });
-
-  final IconData icon;
-  final String value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.small),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 20, color: AppColors.textSecondary),
-            const SizedBox(height: 4),
-            Text(
-              value,
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(
-                context,
-              ).textTheme.labelSmall?.copyWith(color: AppColors.textSecondary),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -523,47 +343,4 @@ String _initialsFor(String name) {
   if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
   return '${parts.first.substring(0, 1)}${parts.last.substring(0, 1)}'
       .toUpperCase();
-}
-
-class _SettingTile extends StatelessWidget {
-  const _SettingTile({required this.setting, this.onTap});
-
-  final _ProfileSetting setting;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      leading: Icon(setting.icon, color: AppColors.textSecondary),
-      title: Text(
-        setting.title,
-        style: Theme.of(
-          context,
-        ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
-      ),
-      subtitle: Text(
-        setting.subtitle,
-        style: Theme.of(
-          context,
-        ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
-      ),
-      trailing: const Icon(
-        Icons.chevron_right_rounded,
-        color: AppColors.textSecondary,
-      ),
-      onTap: onTap,
-    );
-  }
-}
-
-class _ProfileSetting {
-  const _ProfileSetting({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-  });
-
-  final String title;
-  final String subtitle;
-  final IconData icon;
 }
