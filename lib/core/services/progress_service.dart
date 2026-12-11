@@ -10,6 +10,7 @@ class ProgressService {
   static const completed = 'completed';
 
   static const _topicStatusPrefix = 'topic_status_';
+  static const _topicNotesPrefix = 'topic_notes_';
   static const _validStatuses = {notStarted, inProgress, completed};
 
   static Future<String> getTopicStatus(String topicId) async {
@@ -45,18 +46,20 @@ class ProgressService {
     return statuses;
   }
 
+  /// Removes all topic statuses and topic notes.
   static Future<void> clearAllStatuses() async {
     final prefs = await SharedPreferences.getInstance();
-    final statusKeys = prefs
+    final keys = prefs
         .getKeys()
-        .where((key) => key.startsWith(_topicStatusPrefix))
+        .where(
+          (key) =>
+              key.startsWith(_topicStatusPrefix) ||
+              key.startsWith(_topicNotesPrefix),
+        )
         .toList();
-    for (final key in statusKeys) {
-      final removed = await prefs.remove(key);
-      if (!removed) {
-        throw Exception(
-          'Unable to reset progress for topic "${key.substring(_topicStatusPrefix.length)}".',
-        );
+    for (final key in keys) {
+      if (!await prefs.remove(key)) {
+        throw Exception('Unable to reset saved data for "$key".');
       }
     }
   }
