@@ -1,10 +1,14 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../theme/app_theme.dart';
+
 class UserPrefs {
   static const _keyOnboardingDone = 'onboarding_done';
   static const _keyName = 'user_name';
   static const _keyCareer = 'user_career';
   static const _keyLevel = 'user_level';
+  static const _keyTheme = 'app_theme';
+  static const _keyRemindersEnabled = 'study_reminders_enabled';
 
   static Future<bool> isOnboardingDone() async {
     final prefs = await SharedPreferences.getInstance();
@@ -51,6 +55,34 @@ class UserPrefs {
     final prefs = await SharedPreferences.getInstance();
     final level = prefs.getString(_keyLevel)?.trim();
     return level == null || level.isEmpty ? 'Complete Beginner' : level;
+  }
+
+  static Future<AppThemeMode> getThemeMode() async {
+    final prefs = await SharedPreferences.getInstance();
+    final value = prefs.getString(_keyTheme);
+    return AppThemeMode.values.firstWhere(
+      (mode) => mode.name == value,
+      orElse: () => AppThemeMode.blue,
+    );
+  }
+
+  static Future<void> saveThemeMode(AppThemeMode mode) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!await prefs.setString(_keyTheme, mode.name)) {
+      throw StateError('Unable to save your theme preference.');
+    }
+  }
+
+  static Future<bool> areRemindersEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_keyRemindersEnabled) ?? true;
+  }
+
+  static Future<void> saveRemindersEnabled(bool enabled) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!await prefs.setBool(_keyRemindersEnabled, enabled)) {
+      throw StateError('Unable to save your reminder preference.');
+    }
   }
 
   static Future<void> saveName(String name) async {

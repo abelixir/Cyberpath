@@ -10,22 +10,43 @@ void main() {
   runApp(const CyberPathApp());
 }
 
-class CyberPathApp extends StatelessWidget {
+class CyberPathApp extends StatefulWidget {
   const CyberPathApp({super.key});
+
+  @override
+  State<CyberPathApp> createState() => _CyberPathAppState();
+}
+
+class _CyberPathAppState extends State<CyberPathApp> {
+  AppThemeMode _themeMode = AppThemeMode.blue;
+
+  @override
+  void initState() {
+    super.initState();
+    UserPrefs.getThemeMode().then((mode) {
+      if (mounted) setState(() => _themeMode = mode);
+    });
+  }
+
+  void _applyTheme(AppThemeMode mode) {
+    setState(() => _themeMode = mode);
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'CyberPath',
-      theme: AppTheme.dark,
+      theme: AppTheme.forMode(_themeMode),
       debugShowCheckedModeBanner: false,
-      home: const _AppStart(),
+      home: _AppStart(onThemeChanged: _applyTheme),
     );
   }
 }
 
 class _AppStart extends StatefulWidget {
-  const _AppStart();
+  const _AppStart({required this.onThemeChanged});
+
+  final ValueChanged<AppThemeMode> onThemeChanged;
 
   @override
   State<_AppStart> createState() => _AppStartState();
@@ -61,8 +82,8 @@ class _AppStartState extends State<_AppStart> {
         }
 
         return snapshot.data == true
-            ? const MainNavigationShell()
-            : const OnboardingScreen();
+            ? MainNavigationShell(onThemeChanged: widget.onThemeChanged)
+            : OnboardingScreen(onThemeChanged: widget.onThemeChanged);
       },
     );
   }

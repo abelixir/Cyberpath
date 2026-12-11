@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../../core/constants/app_colors.dart';
 import '../../core/data/roadmap_catalog.dart';
 import '../../core/services/user_prefs.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/utils/app_spacing.dart';
 import '../../shared/widgets/main_navigation_shell.dart';
 
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key});
+  const OnboardingScreen({super.key, this.onThemeChanged});
+
+  final ValueChanged<AppThemeMode>? onThemeChanged;
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -113,7 +115,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
     if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (_) => const MainNavigationShell()),
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            MainNavigationShell(onThemeChanged: widget.onThemeChanged),
+      ),
       (route) => false,
     );
   }
@@ -150,7 +155,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: LinearProgressIndicator(
                   value: _currentStep / 3,
                   minHeight: 4,
-                  backgroundColor: AppColors.card,
+                  backgroundColor: Theme.of(
+                    context,
+                  ).colorScheme.surfaceContainerHighest,
                 ),
               ),
             Expanded(
@@ -186,7 +193,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       fontWeight: FontWeight.w700,
     );
     final muted = theme.textTheme.bodyMedium?.copyWith(
-      color: AppColors.textSecondary,
+      color: theme.colorScheme.onSurfaceVariant,
     );
 
     switch (_currentStep) {
@@ -194,10 +201,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         return Column(
           children: [
             const SizedBox(height: 56),
-            const Icon(
+            Icon(
               Icons.shield_moon_outlined,
               size: 72,
-              color: AppColors.primary,
+              color: theme.colorScheme.primary,
             ),
             const SizedBox(height: AppSpacing.large),
             Text('CyberPath', style: theme.textTheme.displaySmall),
@@ -206,7 +213,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               'Know What to Learn.\nKnow Where to Go Next.',
               textAlign: TextAlign.center,
               style: theme.textTheme.titleLarge?.copyWith(
-                color: AppColors.primary,
+                color: theme.colorScheme.primary,
               ),
             ),
             const SizedBox(height: AppSpacing.medium),
@@ -256,8 +263,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 option,
                 selected: _selectedCareerPath == option.title,
                 comingSoon: comingSoonCareers.contains(option.title),
-                onTap: () =>
-                    setState(() => _selectedCareerPath = option.title),
+                onTap: () => setState(() => _selectedCareerPath = option.title),
               ),
           ],
         );
@@ -285,12 +291,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     required VoidCallback onTap,
     bool comingSoon = false,
   }) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Card(
       margin: const EdgeInsets.only(bottom: AppSpacing.small),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
-          color: selected ? AppColors.primary : Colors.transparent,
+          color: selected ? colorScheme.primary : Colors.transparent,
           width: 1.5,
         ),
       ),
@@ -304,7 +311,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ),
         subtitle: Text(option.description),
         trailing: selected
-            ? const Icon(Icons.check_circle_rounded, color: AppColors.primary)
+            ? Icon(Icons.check_circle_rounded, color: colorScheme.primary)
             : null,
       ),
     );

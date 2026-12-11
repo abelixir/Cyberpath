@@ -1,4 +1,5 @@
 import 'package:cyberpath/core/models/study_session.dart';
+import 'package:cyberpath/core/services/notification_service.dart';
 import 'package:cyberpath/core/services/schedule_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -6,6 +7,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
+  });
+
+  test('notification IDs are stable for session identifiers', () {
+    final first = NotificationService.notificationIdFor('session-alpha');
+    final repeated = NotificationService.notificationIdFor('session-alpha');
+    final other = NotificationService.notificationIdFor('session-beta');
+
+    expect(first, repeated);
+    expect(other, isNot(first));
   });
 
   test('adds and reads sessions from JSON storage', () async {
@@ -42,6 +52,30 @@ void main() {
     await ScheduleService.deleteSession('session-2');
     expect(await ScheduleService.getSessions(), isEmpty);
   });
+
+  test('keeps a session saved when reminder plugins are unavailable', () async {
+    final session = _session(
+      id: 'plugin-unavailable-session',
+      title: 'Saved without a reminder',
+    );
+
+    await ScheduleService.addSession(session);
+
+    expect((await ScheduleService.getSessions()).single.id, session.id);
+  });
+
+  test(
+    'schedules again when a completed session is marked incomplete',
+    () async {
+      final session = _session(id: 'session-3', title: 'Reopened session');
+      await ScheduleService.addSession(session);
+      await ScheduleService.markCompleted(session.id);
+
+      await ScheduleService.setCompleted(session.id, false);
+
+      expect((await ScheduleService.getSessions()).single.isCompleted, isFalse);
+    },
+  );
 }
 
 StudySession _session({

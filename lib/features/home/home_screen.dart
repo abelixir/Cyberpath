@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/constants/app_colors.dart';
 import '../../core/data/cybersecurity_fundamentals_roadmap.dart';
 import '../../core/data/roadmap_catalog.dart';
 import '../../core/services/progress_service.dart';
@@ -10,7 +9,9 @@ import '../../core/utils/app_spacing.dart';
 import '../roadmap/topic_details_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.onMenuPressed});
+
+  final VoidCallback? onMenuPressed;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -59,10 +60,7 @@ class _HomeScreenState extends State<HomeScreen> {
         _name = name;
         _career = career;
         _level = level;
-        _progress = ProgressService.calculateRoadmapProgress(
-          roadmap,
-          statuses,
-        );
+        _progress = ProgressService.calculateRoadmapProgress(roadmap, statuses);
         _nextTopic = nextTopic;
         _nextStage = nextStage;
         _nextStatus = statuses[nextTopic?.id] ?? ProgressService.notStarted;
@@ -97,7 +95,14 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final progress = _progress;
     return Scaffold(
-      appBar: AppBar(title: const Text('CyberPath')),
+      appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'Open navigation menu',
+          onPressed: widget.onMenuPressed,
+          icon: const Icon(Icons.more_vert),
+        ),
+        title: const Text('CyberPath'),
+      ),
       body: _error != null
           ? Center(child: Text('Unable to load your data: $_error'))
           : progress == null
@@ -111,7 +116,7 @@ class _HomeScreenState extends State<HomeScreen> {
       fontWeight: FontWeight.w600,
     );
     final muted = theme.textTheme.bodySmall?.copyWith(
-      color: AppColors.textSecondary,
+      color: theme.colorScheme.onSurfaceVariant,
     );
     final topic = _nextTopic;
 
@@ -140,10 +145,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           Card(
             child: ListTile(
-              leading: const Icon(
-                Icons.shield_outlined,
-                color: AppColors.primary,
-              ),
+              leading: const Icon(Icons.shield_outlined),
               title: Text(_career, style: heading),
               subtitle: Text(_level, style: muted),
             ),
@@ -162,7 +164,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   LinearProgressIndicator(
                     value: progress.completion,
                     minHeight: 8,
-                    backgroundColor: AppColors.background,
+                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
                   ),
                   const SizedBox(height: AppSpacing.small),
                   Text(
@@ -235,10 +237,7 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: AppSpacing.medium),
           Card(
             child: ListTile(
-              leading: const Icon(
-                Icons.lightbulb_outline_rounded,
-                color: AppColors.primary,
-              ),
+              leading: const Icon(Icons.lightbulb_outline_rounded),
               title: const Text("Today's recommendation"),
               subtitle: Text(
                 topic == null

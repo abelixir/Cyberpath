@@ -6,39 +6,167 @@ class LearningResource {
   final String url;
 }
 
-const _cisa = LearningResource('CISA Best Practices', 'Guide', 'https://www.cisa.gov/topics/cybersecurity-best-practices');
-const _nistCsf = LearningResource('NIST Cybersecurity Framework', 'Framework', 'https://www.nist.gov/cyberframework');
-const _glossary = LearningResource('NIST Glossary', 'Reference', 'https://csrc.nist.gov/glossary');
-const _identity = LearningResource('NIST Digital Identity Guidelines', 'Standard', 'https://pages.nist.gov/800-63-4/');
-const _cheats = LearningResource('OWASP Cheat Sheets', 'Reference', 'https://cheatsheetseries.owasp.org/');
-const _attack = LearningResource('MITRE ATT&CK', 'Reference', 'https://attack.mitre.org/');
-const _encryption = LearningResource('What is encryption?', 'Article', 'https://www.cloudflare.com/learning/ssl/what-is-encryption/');
-const _netacad = LearningResource('Cisco Networking Academy', 'Course', 'https://www.netacad.com/');
-const _packetTracer = LearningResource('Cisco Packet Tracer', 'Practice', 'https://www.netacad.com/cisco-packet-tracer');
-const _netBasics = LearningResource('Cloudflare Learning Center', 'Article', 'https://www.cloudflare.com/learning/');
-const _osi = LearningResource('The OSI model', 'Article', 'https://www.cloudflare.com/learning/ddos/glossary/open-systems-interconnection-model-osi/');
-const _tcpIp = LearningResource('What is TCP/IP?', 'Article', 'https://www.cloudflare.com/learning/ddos/glossary/tcp-ip/');
-const _ipv4 = LearningResource('RFC 791: Internet Protocol', 'Standard', 'https://www.rfc-editor.org/rfc/rfc791');
-const _subnet = LearningResource('What is a subnet?', 'Article', 'https://www.cloudflare.com/learning/network-layer/what-is-a-subnet/');
-const _ipv6 = LearningResource('RFC 8200: IPv6', 'Standard', 'https://www.rfc-editor.org/rfc/rfc8200');
-const _arp = LearningResource('RFC 826: ARP', 'Standard', 'https://www.rfc-editor.org/rfc/rfc826');
-const _routing = LearningResource('What is routing?', 'Article', 'https://www.cloudflare.com/learning/network-layer/what-is-routing/');
-const _udp = LearningResource('What is UDP?', 'Article', 'https://www.cloudflare.com/learning/ddos/glossary/user-datagram-protocol-udp/');
-const _dns = LearningResource('What is DNS?', 'Article', 'https://www.cloudflare.com/learning/dns/what-is-dns/');
-const _dhcp = LearningResource('RFC 2131: DHCP', 'Standard', 'https://www.rfc-editor.org/rfc/rfc2131');
-const _http = LearningResource('MDN: HTTP', 'Reference', 'https://developer.mozilla.org/en-US/docs/Web/HTTP');
-const _web = LearningResource('MDN: Learn Web Development', 'Course', 'https://developer.mozilla.org/en-US/docs/Learn_web_development');
-const _wireshark = LearningResource('Wireshark Documentation', 'Reference', 'https://www.wireshark.org/docs/');
-const _linux = LearningResource('Linux Command Line for Beginners', 'Tutorial', 'https://ubuntu.com/tutorials/command-line-for-beginners');
-const _bandit = LearningResource('OverTheWire: Bandit', 'Practice', 'https://overthewire.org/wargames/bandit/');
-const _windows = LearningResource('Windows Server Documentation', 'Reference', 'https://learn.microsoft.com/en-us/windows-server/');
+const _cisa = LearningResource(
+  'CISA Best Practices',
+  'Guide',
+  'https://www.cisa.gov/topics/cybersecurity-best-practices',
+);
+const _nistCsf = LearningResource(
+  'NIST Cybersecurity Framework',
+  'Framework',
+  'https://www.nist.gov/cyberframework',
+);
+const _glossary = LearningResource(
+  'NIST Glossary',
+  'Reference',
+  'https://csrc.nist.gov/glossary',
+);
+const _identity = LearningResource(
+  'NIST Digital Identity Guidelines',
+  'Standard',
+  'https://pages.nist.gov/800-63-4/',
+);
+const _cheats = LearningResource(
+  'OWASP Cheat Sheets',
+  'Reference',
+  'https://cheatsheetseries.owasp.org/',
+);
+const _attack = LearningResource(
+  'MITRE ATT&CK',
+  'Reference',
+  'https://attack.mitre.org/',
+);
+const _encryption = LearningResource(
+  'What is encryption?',
+  'Article',
+  'https://www.cloudflare.com/learning/ssl/what-is-encryption/',
+);
+const _netacad = LearningResource(
+  'Cisco Networking Academy',
+  'Course',
+  'https://www.netacad.com/',
+);
+const _packetTracer = LearningResource(
+  'Cisco Packet Tracer',
+  'Practice',
+  'https://www.netacad.com/cisco-packet-tracer',
+);
+const _netBasics = LearningResource(
+  'Cloudflare Learning Center',
+  'Article',
+  'https://www.cloudflare.com/learning/',
+);
+const _osi = LearningResource(
+  'The OSI model',
+  'Article',
+  'https://www.cloudflare.com/learning/ddos/glossary/open-systems-interconnection-model-osi/',
+);
+const _tcpIp = LearningResource(
+  'What is TCP/IP?',
+  'Article',
+  'https://www.cloudflare.com/learning/ddos/glossary/tcp-ip/',
+);
+const _ipv4 = LearningResource(
+  'RFC 791: Internet Protocol',
+  'Standard',
+  'https://www.rfc-editor.org/rfc/rfc791',
+);
+const _subnet = LearningResource(
+  'What is a subnet?',
+  'Article',
+  'https://www.cloudflare.com/learning/network-layer/what-is-a-subnet/',
+);
+const _ipv6 = LearningResource(
+  'RFC 8200: IPv6',
+  'Standard',
+  'https://www.rfc-editor.org/rfc/rfc8200',
+);
+const _arp = LearningResource(
+  'RFC 826: ARP',
+  'Standard',
+  'https://www.rfc-editor.org/rfc/rfc826',
+);
+const _routing = LearningResource(
+  'What is routing?',
+  'Article',
+  'https://www.cloudflare.com/learning/network-layer/what-is-routing/',
+);
+const _udp = LearningResource(
+  'What is UDP?',
+  'Article',
+  'https://www.cloudflare.com/learning/ddos/glossary/user-datagram-protocol-udp/',
+);
+const _dns = LearningResource(
+  'What is DNS?',
+  'Article',
+  'https://www.cloudflare.com/learning/dns/what-is-dns/',
+);
+const _dhcp = LearningResource(
+  'RFC 2131: DHCP',
+  'Standard',
+  'https://www.rfc-editor.org/rfc/rfc2131',
+);
+const _http = LearningResource(
+  'MDN: HTTP',
+  'Reference',
+  'https://developer.mozilla.org/en-US/docs/Web/HTTP',
+);
+const _web = LearningResource(
+  'MDN: Learn Web Development',
+  'Course',
+  'https://developer.mozilla.org/en-US/docs/Learn_web_development',
+);
+const _wireshark = LearningResource(
+  'Wireshark Documentation',
+  'Reference',
+  'https://www.wireshark.org/docs/',
+);
+const _linux = LearningResource(
+  'Linux Command Line for Beginners',
+  'Tutorial',
+  'https://ubuntu.com/tutorials/command-line-for-beginners',
+);
+const _bandit = LearningResource(
+  'OverTheWire: Bandit',
+  'Practice',
+  'https://overthewire.org/wargames/bandit/',
+);
+const _windows = LearningResource(
+  'Windows Server Documentation',
+  'Reference',
+  'https://learn.microsoft.com/en-us/windows-server/',
+);
 const _sql = LearningResource('SQLBolt', 'Practice', 'https://sqlbolt.com/');
-const _nmap = LearningResource('Nmap Reference Guide', 'Reference', 'https://nmap.org/book/man.html');
-const _portswigger = LearningResource('PortSwigger Web Security Academy', 'Course', 'https://portswigger.net/web-security');
-const _nvd = LearningResource('National Vulnerability Database', 'Reference', 'https://nvd.nist.gov/');
-const _nist115 = LearningResource('NIST SP 800-115: Security Testing', 'Standard', 'https://csrc.nist.gov/pubs/sp/800/115/final');
-const _wstg = LearningResource('OWASP Web Security Testing Guide', 'Guide', 'https://owasp.org/www-project-web-security-testing-guide/');
-const _thm = LearningResource('TryHackMe', 'Practice', 'https://tryhackme.com/');
+const _nmap = LearningResource(
+  'Nmap Reference Guide',
+  'Reference',
+  'https://nmap.org/book/man.html',
+);
+const _portswigger = LearningResource(
+  'PortSwigger Web Security Academy',
+  'Course',
+  'https://portswigger.net/web-security',
+);
+const _nvd = LearningResource(
+  'National Vulnerability Database',
+  'Reference',
+  'https://nvd.nist.gov/',
+);
+const _nist115 = LearningResource(
+  'NIST SP 800-115: Security Testing',
+  'Standard',
+  'https://csrc.nist.gov/pubs/sp/800/115/final',
+);
+const _wstg = LearningResource(
+  'OWASP Web Security Testing Guide',
+  'Guide',
+  'https://owasp.org/www-project-web-security-testing-guide/',
+);
+const _thm = LearningResource(
+  'TryHackMe',
+  'Practice',
+  'https://tryhackme.com/',
+);
 
 const topicResources = <String, List<LearningResource>>{
   'what_is_cybersecurity': [_cisa, _glossary],

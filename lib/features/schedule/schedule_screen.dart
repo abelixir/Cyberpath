@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/constants/app_colors.dart';
 import '../../core/data/cybersecurity_fundamentals_roadmap.dart';
 import '../../core/data/roadmap_catalog.dart';
 import '../../core/models/study_session.dart';
@@ -9,7 +8,9 @@ import '../../core/services/user_prefs.dart';
 import '../../core/utils/app_spacing.dart';
 
 class ScheduleScreen extends StatefulWidget {
-  const ScheduleScreen({super.key});
+  const ScheduleScreen({super.key, this.onMenuPressed});
+
+  final VoidCallback? onMenuPressed;
 
   @override
   State<ScheduleScreen> createState() => _ScheduleScreenState();
@@ -59,17 +60,55 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     if (session == null) return;
 
     try {
-      await ScheduleService.addSession(session);
+      final reminderScheduled = await ScheduleService.addSession(session);
       await _loadSessions();
+      if (!reminderScheduled &&
+          session.startTime.isAfter(DateTime.now()) &&
+          await UserPrefs.areRemindersEnabled()) {
+        _showReminderUnavailable();
+      }
     } on Exception catch (error) {
       _showError('Unable to create study session: $error');
     }
   }
 
-  Future<void> _markCompleted(StudySession session) async {
+  Future<void> _editSession(StudySession session) async {
+    final updated = await showDialog<StudySession>(
+      context: context,
+      builder: (_) => _CreateSessionDialog(session: session),
+    );
+    if (updated == null) return;
+
     try {
-      await ScheduleService.markCompleted(session.id);
+      final reminderScheduled = await ScheduleService.updateSession(updated);
       await _loadSessions();
+      if (!reminderScheduled &&
+          !updated.isCompleted &&
+          updated.startTime.isAfter(DateTime.now()) &&
+          await UserPrefs.areRemindersEnabled()) {
+        _showReminderUnavailable();
+      }
+    } on Exception catch (error) {
+      _showError('Unable to update study session: $error');
+    }
+  }
+
+  Future<void> _toggleCompleted(StudySession session) async {
+    try {
+      final reminderUpdated = await ScheduleService.setCompleted(
+        session.id,
+        !session.isCompleted,
+      );
+      await _loadSessions();
+      if (!reminderUpdated &&
+          (session.isCompleted || session.startTime.isAfter(DateTime.now()))) {
+        _showError(
+          session.isCompleted
+              ? 'The session was reopened, but no reminder was scheduled.'
+              : 'The session was completed, but its reminder could not be '
+                    'canceled.',
+        );
+      }
     } on Exception catch (error) {
       _showError('Unable to update study session: $error');
     }
@@ -96,8 +135,13 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     if (shouldDelete != true) return;
 
     try {
-      await ScheduleService.deleteSession(session.id);
+      final reminderCanceled = await ScheduleService.deleteSession(session.id);
       await _loadSessions();
+      if (!reminderCanceled) {
+        _showError(
+          'The session was deleted, but its reminder could not be canceled.',
+        );
+      }
     } on Exception catch (error) {
       _showError('Unable to delete study session: $error');
     }
@@ -107,6 +151,13 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _showReminderUnavailable() {
+    _showError(
+      'Session saved, but no reminder was scheduled. Allow notifications '
+      'for CyberPath to receive study reminders.',
+    );
   }
 
   @override
@@ -130,7 +181,14 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
           ..sort((a, b) => b.startTime.compareTo(a.startTime));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Schedule')),
+      appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'Open navigation menu',
+          onPressed: widget.onMenuPressed,
+          icon: const Icon(Icons.more_vert),
+        ),
+        title: const Text('Schedule'),
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _isLoading || _loadError != null ? null : _createSession,
         icon: const Icon(Icons.add_rounded),
@@ -180,16 +238,18 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
           sessions: upcoming,
           emptyMessage:
               'No upcoming sessions. Add one to plan your next study block.',
-          onMarkCompleted: _markCompleted,
+          onToggleCompleted: _toggleCompleted,
           onDelete: _deleteSession,
+          onEdit: _editSession,
         ),
         const SizedBox(height: AppSpacing.large),
         _SessionSection(
           title: 'Past & completed',
           sessions: pastOrCompleted,
           emptyMessage: 'Past and completed sessions will appear here.',
-          onMarkCompleted: _markCompleted,
+          onToggleCompleted: _toggleCompleted,
           onDelete: _deleteSession,
+          onEdit: _editSession,
         ),
       ],
     );
@@ -213,12 +273,12 @@ class _ScheduleHeader extends StatelessWidget {
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.12),
+                color: theme.colorScheme.primary.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.calendar_month_rounded,
-                color: AppColors.primary,
+                color: theme.colorScheme.primary,
               ),
             ),
             const SizedBox(width: AppSpacing.medium),
@@ -236,15 +296,15 @@ class _ScheduleHeader extends StatelessWidget {
                   Text(
                     'Your upcoming learning sessions',
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: AppColors.textSecondary,
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(
+            Icon(
               Icons.event_available_outlined,
-              color: AppColors.textSecondary,
+              color: theme.colorScheme.onSurfaceVariant,
             ),
           ],
         ),
@@ -258,15 +318,17 @@ class _SessionSection extends StatelessWidget {
     required this.title,
     required this.sessions,
     required this.emptyMessage,
-    required this.onMarkCompleted,
+    required this.onToggleCompleted,
     required this.onDelete,
+    required this.onEdit,
   });
 
   final String title;
   final List<StudySession> sessions;
   final String emptyMessage;
-  final ValueChanged<StudySession> onMarkCompleted;
+  final ValueChanged<StudySession> onToggleCompleted;
   final ValueChanged<StudySession> onDelete;
+  final ValueChanged<StudySession> onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -288,7 +350,7 @@ class _SessionSection extends StatelessWidget {
               child: Text(
                 emptyMessage,
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: AppColors.textSecondary,
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
@@ -297,8 +359,9 @@ class _SessionSection extends StatelessWidget {
           for (var index = 0; index < sessions.length; index++) ...[
             _SessionCard(
               session: sessions[index],
-              onMarkCompleted: () => onMarkCompleted(sessions[index]),
+              onToggleCompleted: () => onToggleCompleted(sessions[index]),
               onDelete: () => onDelete(sessions[index]),
+              onEdit: () => onEdit(sessions[index]),
             ),
             if (index != sessions.length - 1)
               const SizedBox(height: AppSpacing.small),
@@ -311,22 +374,25 @@ class _SessionSection extends StatelessWidget {
 class _SessionCard extends StatelessWidget {
   const _SessionCard({
     required this.session,
-    required this.onMarkCompleted,
+    required this.onToggleCompleted,
     required this.onDelete,
+    required this.onEdit,
   });
 
   final StudySession session;
-  final VoidCallback onMarkCompleted;
+  final VoidCallback onToggleCompleted;
   final VoidCallback onDelete;
+  final VoidCallback onEdit;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final statusColor = session.isCompleted
-        ? AppColors.secondary
+        ? colorScheme.primary
         : session.startTime.isBefore(DateTime.now())
-        ? AppColors.textSecondary
-        : AppColors.primary;
+        ? colorScheme.onSurfaceVariant
+        : colorScheme.primary;
     final statusLabel = session.isCompleted
         ? 'Completed'
         : session.startTime.isBefore(DateTime.now())
@@ -401,7 +467,7 @@ class _SessionCard extends StatelessWidget {
               Text(
                 session.notes!,
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: AppColors.textSecondary,
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
@@ -409,17 +475,28 @@ class _SessionCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                if (!session.isCompleted)
-                  TextButton.icon(
-                    onPressed: onMarkCompleted,
-                    icon: const Icon(Icons.check_rounded, size: 18),
-                    label: const Text('Mark complete'),
+                TextButton.icon(
+                  onPressed: onToggleCompleted,
+                  icon: Icon(
+                    session.isCompleted
+                        ? Icons.undo_rounded
+                        : Icons.check_rounded,
+                    size: 18,
                   ),
+                  label: Text(
+                    session.isCompleted ? 'Mark incomplete' : 'Mark complete',
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Edit session',
+                  onPressed: onEdit,
+                  icon: const Icon(Icons.edit_outlined),
+                ),
                 IconButton(
                   tooltip: 'Delete session',
                   onPressed: onDelete,
                   icon: const Icon(Icons.delete_outline_rounded),
-                  color: AppColors.textSecondary,
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ],
             ),
@@ -438,16 +515,15 @@ class _SessionDetail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.onSurfaceVariant;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 15, color: AppColors.textSecondary),
+        Icon(icon, size: 15, color: color),
         const SizedBox(width: 6),
         Text(
           label,
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: color),
         ),
       ],
     );
@@ -455,7 +531,9 @@ class _SessionDetail extends StatelessWidget {
 }
 
 class _CreateSessionDialog extends StatefulWidget {
-  const _CreateSessionDialog();
+  const _CreateSessionDialog({this.session});
+
+  final StudySession? session;
 
   @override
   State<_CreateSessionDialog> createState() => _CreateSessionDialogState();
@@ -475,6 +553,14 @@ class _CreateSessionDialogState extends State<_CreateSessionDialog> {
   @override
   void initState() {
     super.initState();
+    final session = widget.session;
+    if (session != null) {
+      _titleController.text = session.title;
+      _date = session.date;
+      _startTime = TimeOfDay.fromDateTime(session.startTime);
+      _durationMinutes = session.durationMinutes;
+      _topicId = session.topicId;
+    }
     _loadTopics();
   }
 
@@ -487,6 +573,9 @@ class _CreateSessionDialogState extends State<_CreateSessionDialog> {
       if (!mounted) return;
       setState(() {
         _topics = topics;
+        if (_topicId != null && !topics.any((topic) => topic.id == _topicId)) {
+          _topicId = null;
+        }
         _isLoadingTopics = false;
         _topicsError = null;
       });
@@ -537,13 +626,15 @@ class _CreateSessionDialogState extends State<_CreateSessionDialog> {
       _startTime.hour,
       _startTime.minute,
     );
+    final original = widget.session;
     Navigator.of(context).pop(
       StudySession(
-        id: DateTime.now().microsecondsSinceEpoch.toString(),
+        id: original?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
         title: _titleController.text.trim(),
         topicId: _topicId,
         startTime: start,
         durationMinutes: _durationMinutes,
+        isCompleted: original?.isCompleted ?? false,
       ),
     );
   }
@@ -551,7 +642,9 @@ class _CreateSessionDialogState extends State<_CreateSessionDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('New study session'),
+      title: Text(
+        widget.session == null ? 'New study session' : 'Edit study session',
+      ),
       content: SingleChildScrollView(
         child: Form(
           key: _formKey,
@@ -639,7 +732,12 @@ class _CreateSessionDialogState extends State<_CreateSessionDialog> {
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Cancel'),
         ),
-        FilledButton(onPressed: _save, child: const Text('Create session')),
+        FilledButton(
+          onPressed: _save,
+          child: Text(
+            widget.session == null ? 'Create session' : 'Save changes',
+          ),
+        ),
       ],
     );
   }

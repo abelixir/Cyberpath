@@ -11,6 +11,13 @@ void main() {
   testWidgets('creates, completes, and deletes a study session', (
     tester,
   ) async {
+    Future<void> dismissSnackBar() async {
+      tester
+          .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
+          .hideCurrentSnackBar();
+      await tester.pumpAndSettle();
+    }
+
     await tester.pumpWidget(const MaterialApp(home: ScheduleScreen()));
     await tester.pumpAndSettle();
 
@@ -29,12 +36,39 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Review network fundamentals'), findsOneWidget);
+    await dismissSnackBar();
+    final editButton = find.byTooltip('Edit session');
+    await tester.ensureVisible(editButton);
+    await tester.tap(editButton);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byType(TextFormField),
+      'Updated network fundamentals',
+    );
+    await tester.tap(find.text('Save changes'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Review network fundamentals'), findsNothing);
+    expect(find.text('Updated network fundamentals'), findsOneWidget);
     final completeButton = find.text('Mark complete');
     await tester.ensureVisible(completeButton);
     await tester.tap(completeButton);
     await tester.pumpAndSettle();
 
     expect(find.text('Completed'), findsOneWidget);
+    await dismissSnackBar();
+    final incompleteButton = find.text('Mark incomplete');
+    await tester.ensureVisible(incompleteButton);
+    await tester.tap(incompleteButton);
+    await tester.pumpAndSettle();
+    expect(find.text('Mark complete'), findsOneWidget);
+    await dismissSnackBar();
+
+    await tester.ensureVisible(find.text('Mark complete'));
+    await tester.tap(find.text('Mark complete'));
+    await tester.pumpAndSettle();
+    await dismissSnackBar();
+
     final deleteButton = find.byTooltip('Delete session');
     await tester.ensureVisible(deleteButton);
     await tester.tap(deleteButton);
@@ -42,6 +76,6 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Review network fundamentals'), findsNothing);
+    expect(find.text('Updated network fundamentals'), findsNothing);
   });
 }

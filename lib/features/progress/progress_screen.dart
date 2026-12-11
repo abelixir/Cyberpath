@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../../core/constants/app_colors.dart';
 import '../../core/data/roadmap_catalog.dart';
 import '../../core/services/progress_service.dart';
 import '../../core/services/user_prefs.dart';
 import '../../core/utils/app_spacing.dart';
 
 class ProgressScreen extends StatefulWidget {
-  const ProgressScreen({super.key});
+  const ProgressScreen({super.key, this.onMenuPressed});
+
+  final VoidCallback? onMenuPressed;
 
   @override
   State<ProgressScreen> createState() => _ProgressScreenState();
@@ -52,7 +53,14 @@ class _ProgressScreenState extends State<ProgressScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Progress')),
+      appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'Open navigation menu',
+          onPressed: widget.onMenuPressed,
+          icon: const Icon(Icons.more_vert),
+        ),
+        title: const Text('Progress'),
+      ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _loadError != null
@@ -86,9 +94,10 @@ class _ProgressScreenState extends State<ProgressScreen> {
                           value: progress.completion,
                           strokeWidth: 8,
                           strokeCap: StrokeCap.round,
-                          backgroundColor: AppColors.background,
-                          valueColor: const AlwaysStoppedAnimation(
-                            AppColors.primary,
+                          backgroundColor:
+                              theme.colorScheme.surfaceContainerHighest,
+                          valueColor: AlwaysStoppedAnimation(
+                            theme.colorScheme.primary,
                           ),
                         ),
                       ),
@@ -116,14 +125,14 @@ class _ProgressScreenState extends State<ProgressScreen> {
                       Text(
                         '${progress.completedTopics} of ${progress.totalTopics} topics completed',
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: AppColors.textSecondary,
+                          color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         'Keep building your skills one topic at a time.',
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: AppColors.textSecondary,
+                          color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -217,6 +226,7 @@ class _ProgressStatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Card(
       child: Padding(
         padding: const EdgeInsets.symmetric(
@@ -225,7 +235,7 @@ class _ProgressStatCard extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Icon(icon, size: 19, color: AppColors.textSecondary),
+            Icon(icon, size: 19, color: colorScheme.onSurfaceVariant),
             const SizedBox(height: AppSpacing.small),
             Text(
               value,
@@ -239,9 +249,9 @@ class _ProgressStatCard extends StatelessWidget {
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(
-                context,
-              ).textTheme.labelSmall?.copyWith(color: AppColors.textSecondary),
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
         ),
@@ -262,11 +272,10 @@ class _StageProgressRow extends StatelessWidget {
     final isActive =
         (stage.completedTopics > 0 || stage.inProgressTopics > 0) &&
         !isComplete;
-    final color = isComplete
-        ? AppColors.secondary
-        : isActive
-        ? AppColors.primary
-        : AppColors.textSecondary;
+    final colorScheme = Theme.of(context).colorScheme;
+    final color = isComplete || isActive
+        ? colorScheme.primary
+        : colorScheme.onSurfaceVariant;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -296,7 +305,7 @@ class _StageProgressRow extends StatelessWidget {
           child: LinearProgressIndicator(
             value: stage.completion,
             minHeight: 5,
-            backgroundColor: AppColors.background,
+            backgroundColor: colorScheme.surfaceContainerHighest,
             valueColor: AlwaysStoppedAnimation(color),
           ),
         ),

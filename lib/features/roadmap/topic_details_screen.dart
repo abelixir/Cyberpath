@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../core/constants/app_colors.dart';
 import '../../core/data/cybersecurity_fundamentals_roadmap.dart';
 import '../../core/data/quiz_questions.dart';
 import '../../core/data/roadmap_catalog.dart';
@@ -114,7 +113,7 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
 
   Widget _row(IconData icon, String text) => ListTile(
     dense: true,
-    leading: Icon(icon, size: 18, color: AppColors.primary),
+    leading: Icon(icon, size: 18, color: Theme.of(context).colorScheme.primary),
     title: Text(text),
   );
 
@@ -143,7 +142,7 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
                 const SizedBox(height: AppSpacing.small),
                 Text(
                   '${topic.difficulty} · $statusLabel',
-                  style: const TextStyle(color: AppColors.primary),
+                  style: TextStyle(color: theme.colorScheme.primary),
                 ),
                 const SizedBox(height: AppSpacing.medium),
                 Text(topic.description),
@@ -206,7 +205,7 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
                 if (_notesMessage != null)
                   Text(
                     _notesMessage!,
-                    style: const TextStyle(color: AppColors.secondary),
+                    style: TextStyle(color: theme.colorScheme.primary),
                   ),
               ],
             ),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/constants/app_colors.dart';
 import '../../core/data/roadmap_catalog.dart';
 import '../../core/services/progress_service.dart';
 import '../../core/services/schedule_service.dart';
@@ -15,7 +14,9 @@ const _careers = [
 const _levels = ['Complete Beginner', 'Some Knowledge', 'Intermediate'];
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({super.key, this.onMenuPressed});
+
+  final VoidCallback? onMenuPressed;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -165,11 +166,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (confirmed != true) return;
 
     try {
-      await UserPrefs.saveOnboarding(
-        name: _name,
-        career: career,
-        level: level,
-      );
+      await UserPrefs.saveOnboarding(name: _name, career: career, level: level);
       await _load();
       if (mounted) _showMessage('Preferences updated.');
     } on Exception catch (error) {
@@ -211,7 +208,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
+      appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'Open navigation menu',
+          onPressed: widget.onMenuPressed,
+          icon: const Icon(Icons.more_vert),
+        ),
+        title: const Text('Profile'),
+      ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _loadError != null
@@ -226,7 +230,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       fontWeight: FontWeight.w600,
     );
     final muted = theme.textTheme.bodySmall?.copyWith(
-      color: AppColors.textSecondary,
+      color: theme.colorScheme.onSurfaceVariant,
     );
 
     return ListView(
@@ -237,11 +241,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
             contentPadding: const EdgeInsets.all(AppSpacing.medium),
             leading: CircleAvatar(
               radius: 28,
-              backgroundColor: AppColors.primary.withValues(alpha: 0.14),
+              backgroundColor: theme.colorScheme.primary.withValues(
+                alpha: 0.14,
+              ),
               child: Text(
                 _initialsFor(_name),
-                style: const TextStyle(
-                  color: AppColors.primary,
+                style: TextStyle(
+                  color: theme.colorScheme.primary,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -269,7 +275,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 LinearProgressIndicator(
                   value: progress.completion,
                   minHeight: 6,
-                  backgroundColor: AppColors.background,
+                  backgroundColor: theme.colorScheme.surfaceContainerHighest,
                 ),
                 const SizedBox(height: AppSpacing.small),
                 Text(

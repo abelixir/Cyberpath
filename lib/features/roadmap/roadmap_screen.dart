@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/constants/app_colors.dart';
 import '../../core/data/cybersecurity_fundamentals_roadmap.dart';
 import '../../core/data/roadmap_catalog.dart';
 import '../../core/services/progress_service.dart';
@@ -9,9 +8,10 @@ import '../../core/utils/app_spacing.dart';
 import 'topic_details_screen.dart';
 
 class RoadmapScreen extends StatefulWidget {
-  const RoadmapScreen({super.key, this.refreshToken = 0});
+  const RoadmapScreen({super.key, this.refreshToken = 0, this.onMenuPressed});
 
   final int refreshToken;
+  final VoidCallback? onMenuPressed;
 
   @override
   State<RoadmapScreen> createState() => _RoadmapScreenState();
@@ -71,7 +71,14 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Roadmap')),
+      appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'Open navigation menu',
+          onPressed: widget.onMenuPressed,
+          icon: const Icon(Icons.more_vert),
+        ),
+        title: const Text('Roadmap'),
+      ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _loadError != null
@@ -106,7 +113,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
                 Text(
                   roadmap.description,
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.large),
@@ -158,6 +165,7 @@ class _StageCard extends StatelessWidget {
     final progress = totalTopics == 0 ? 0.0 : completedTopics / totalTopics;
     final isComplete = totalTopics > 0 && completedTopics == totalTopics;
     final hasProgress = completedTopics > 0 || inProgressTopics > 0;
+    final colorScheme = theme.colorScheme;
     final stageStatus = isComplete
         ? 'Completed'
         : hasProgress
@@ -166,10 +174,10 @@ class _StageCard extends StatelessWidget {
         ? 'Start here'
         : 'Not started';
     final stageColor = isComplete
-        ? Colors.green
+        ? colorScheme.primary
         : hasProgress || isFirst
-        ? AppColors.primary
-        : AppColors.textSecondary;
+        ? colorScheme.primary
+        : colorScheme.onSurfaceVariant;
 
     return Card(
       child: ExpansionTile(
@@ -199,7 +207,7 @@ class _StageCard extends StatelessWidget {
               Text(
                 stage.description,
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: AppColors.textSecondary,
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: AppSpacing.small),
@@ -209,7 +217,7 @@ class _StageCard extends StatelessWidget {
                     child: Text(
                       '$completedTopics/$totalTopics topics',
                       style: theme.textTheme.labelSmall?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ),
@@ -222,7 +230,7 @@ class _StageCard extends StatelessWidget {
                 child: LinearProgressIndicator(
                   value: progress,
                   minHeight: 4,
-                  backgroundColor: AppColors.background,
+                  backgroundColor: colorScheme.surfaceContainerHighest,
                   valueColor: AlwaysStoppedAnimation(stageColor),
                 ),
               ),
@@ -251,7 +259,9 @@ class _StageNumber extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isFirst ? AppColors.primary : AppColors.textSecondary;
+    final color = isFirst
+        ? Theme.of(context).colorScheme.primary
+        : Theme.of(context).colorScheme.onSurfaceVariant;
 
     return Container(
       width: 36,
@@ -310,7 +320,8 @@ class _TopicRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final statusPresentation = _topicStatusPresentation(status);
+    final colorScheme = Theme.of(context).colorScheme;
+    final statusPresentation = _topicStatusPresentation(status, colorScheme);
     return InkWell(
       borderRadius: BorderRadius.circular(10),
       onTap: onTap,
@@ -335,11 +346,7 @@ class _TopicRow extends StatelessWidget {
             const SizedBox(width: AppSpacing.small),
             _DifficultyBadge(label: topic.difficulty),
             const SizedBox(width: 6),
-            const Icon(
-              Icons.chevron_right_rounded,
-              size: 20,
-              color: AppColors.textSecondary,
-            ),
+            const Icon(Icons.chevron_right_rounded, size: 20),
           ],
         ),
       ),
@@ -347,16 +354,19 @@ class _TopicRow extends StatelessWidget {
   }
 }
 
-({IconData icon, Color color}) _topicStatusPresentation(String status) {
+({IconData icon, Color color}) _topicStatusPresentation(
+  String status,
+  ColorScheme colorScheme,
+) {
   switch (status) {
     case ProgressService.completed:
-      return (icon: Icons.check_circle_rounded, color: Colors.green);
+      return (icon: Icons.check_circle_rounded, color: colorScheme.primary);
     case ProgressService.inProgress:
-      return (icon: Icons.play_circle_fill_rounded, color: AppColors.primary);
+      return (icon: Icons.play_circle_fill_rounded, color: colorScheme.primary);
     default:
       return (
         icon: Icons.radio_button_unchecked_rounded,
-        color: AppColors.textSecondary,
+        color: colorScheme.onSurfaceVariant,
       );
   }
 }
@@ -368,7 +378,7 @@ class _DifficultyBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = label == 'Beginner' ? AppColors.secondary : AppColors.primary;
+    final color = Theme.of(context).colorScheme.primary;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

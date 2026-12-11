@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/study_session.dart';
+import 'notification_service.dart';
 
 class ScheduleService {
   ScheduleService._();
@@ -27,7 +28,7 @@ class ScheduleService {
     }).toList();
   }
 
-  static Future<void> addSession(StudySession session) async {
+  static Future<bool> addSession(StudySession session) async {
     _validateSession(session);
     final sessions = await getSessions();
     if (sessions.any((saved) => saved.id == session.id)) {
@@ -35,9 +36,10 @@ class ScheduleService {
     }
     sessions.add(session);
     await _saveSessions(sessions);
+    return NotificationService.scheduleSession(session);
   }
 
-  static Future<void> updateSession(StudySession session) async {
+  static Future<bool> updateSession(StudySession session) async {
     _validateSession(session);
     final sessions = await getSessions();
     final index = sessions.indexWhere((saved) => saved.id == session.id);
@@ -46,9 +48,12 @@ class ScheduleService {
     }
     sessions[index] = session;
     await _saveSessions(sessions);
+    return session.isCompleted
+        ? NotificationService.cancelSession(session.id)
+        : NotificationService.scheduleSession(session);
   }
 
-  static Future<void> deleteSession(String id) async {
+  static Future<bool> deleteSession(String id) async {
     final sessions = await getSessions();
     final count = sessions.length;
     sessions.removeWhere((session) => session.id == id);
@@ -56,9 +61,12 @@ class ScheduleService {
       throw ArgumentError.value(id, 'id', 'Session was not found.');
     }
     await _saveSessions(sessions);
+    return NotificationService.cancelSession(id);
   }
 
-  static Future<void> markCompleted(String id) async {
+  static Future<bool> markCompleted(String id) => setCompleted(id, true);
+
+  static Future<bool> setCompleted(String id, bool isCompleted) async {
     final sessions = await getSessions();
     final index = sessions.indexWhere((session) => session.id == id);
     if (index == -1) {
@@ -72,10 +80,18 @@ class ScheduleService {
       topicId: session.topicId,
       startTime: session.startTime,
       durationMinutes: session.durationMinutes,
-      isCompleted: true,
+      isCompleted: isCompleted,
       notes: session.notes,
     );
     await _saveSessions(sessions);
+    return isCompleted
+        ? NotificationService.cancelSession(id)
+        : NotificationService.scheduleSession(sessions[index]);
+  }
+
+  static Future<bool> syncReminders() async {
+    final sessions = await getSessions();
+    return NotificationService.syncSessions(sessions);
   }
 
   static Future<void> _saveSessions(List<StudySession> sessions) async {
