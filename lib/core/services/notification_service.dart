@@ -29,23 +29,20 @@ class NotificationService {
     try {
       if (!await _initializePlugin()) return false;
       final prefs = await SharedPreferences.getInstance();
-      if (prefs.getBool(_permissionAskedKey) == true) {
-        final android = _plugin
-            .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin
-            >();
-        final currentlyEnabled = await android?.areNotificationsEnabled();
-        if (currentlyEnabled != null) {
-          await prefs.setBool(_permissionGrantedKey, currentlyEnabled);
-          return currentlyEnabled;
-        }
-        return prefs.getBool(_permissionGrantedKey) ?? false;
-      }
-
       final android = _plugin
           .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin
           >();
+
+      if (prefs.getBool(_permissionAskedKey) == true) {
+        final enabled = await android?.areNotificationsEnabled();
+        if (enabled != null) {
+          await prefs.setBool(_permissionGrantedKey, enabled);
+          return enabled;
+        }
+        return prefs.getBool(_permissionGrantedKey) ?? false;
+      }
+
       final ios = _plugin
           .resolvePlatformSpecificImplementation<
             IOSFlutterLocalNotificationsPlugin
@@ -142,7 +139,7 @@ class NotificationService {
       _initialization ??= _runSafely('initialize notifications', () async {
         final initialized = await _plugin.initialize(
           const InitializationSettings(
-            android: AndroidInitializationSettings('ic_launcher'),
+            android: AndroidInitializationSettings('@mipmap/ic_launcher'),
             iOS: DarwinInitializationSettings(
               requestAlertPermission: false,
               requestBadgePermission: false,
