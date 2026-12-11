@@ -1,20 +1,18 @@
 # CyberPath
 
-CyberPath is a Flutter app for structured cybersecurity learning roadmaps and
-progress tracking. It helps learners follow prerequisites, organize study
-sessions, and keep notes while using curated external resources.
+A Flutter app for following cybersecurity learning roadmaps.
 
-The initial focus is a Penetration Tester roadmap. CyberPath is not a course
-platform; learning resources are curated and linked from external sources.
+## Features
+- Roadmaps: Cybersecurity Fundamentals, Networking Fundamentals, Penetration Testing
+- Learning resources for each topic
+- Topic progress and notes
+- Study schedule and progress overview
 
-## Getting started
+## Screenshots
+Add images to `screenshots/` and link them here.
 
-Install Flutter, then run:
-
-```sh
+## Run
+```bash
 flutter pub get
 flutter run
 ```
-
-The app is built with Flutter and Dart. The current version provides the
-application shell and dark theme foundation.
