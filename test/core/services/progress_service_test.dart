@@ -30,27 +30,14 @@ void main() {
 
   test('counts only completed topics', () async {
     final topics = [
-      const RoadmapTopic(
-        id: 'topic-1',
-        title: 'Topic 1',
-        description: '',
-        difficulty: 'Beginner',
-        objectives: [],
-      ),
-      const RoadmapTopic(
-        id: 'topic-2',
-        title: 'Topic 2',
-        description: '',
-        difficulty: 'Beginner',
-        objectives: [],
-      ),
-      const RoadmapTopic(
-        id: 'topic-3',
-        title: 'Topic 3',
-        description: '',
-        difficulty: 'Beginner',
-        objectives: [],
-      ),
+      for (var i = 1; i <= 3; i++)
+        RoadmapTopic(
+          id: 'topic-$i',
+          title: 'Topic $i',
+          description: '',
+          difficulty: 'Beginner',
+          objectives: const [],
+        ),
     ];
     await ProgressService.setTopicStatus('topic-1', ProgressService.completed);
     await ProgressService.setTopicStatus('topic-2', ProgressService.inProgress);
@@ -78,17 +65,17 @@ void main() {
     expect(progress.stages.first.completionPercent, 25);
   });
 
-  test('clears topic statuses without removing other preferences', () async {
+  test('clears statuses and notes but keeps other preferences', () async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('topic_status_topic-1', ProgressService.completed);
     await prefs.setString('user_name', 'Learner');
-    await prefs.setString('topic_notes_topic-1', 'Keep these notes.');
+    await prefs.setString('topic_notes_topic-1', 'Delete these notes.');
 
     await ProgressService.clearAllStatuses();
 
     expect(prefs.getString('topic_status_topic-1'), isNull);
+    expect(prefs.getString('topic_notes_topic-1'), isNull);
     expect(prefs.getString('user_name'), 'Learner');
-    expect(prefs.getString('topic_notes_topic-1'), 'Keep these notes.');
   });
 
   test('rejects unknown status values', () {
