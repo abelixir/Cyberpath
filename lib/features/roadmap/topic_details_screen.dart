@@ -4,10 +4,12 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/data/cybersecurity_fundamentals_roadmap.dart';
+import '../../core/data/quiz_questions.dart';
 import '../../core/data/roadmap_catalog.dart';
 import '../../core/data/topic_resources.dart';
 import '../../core/services/progress_service.dart';
 import '../../core/utils/app_spacing.dart';
+import 'quiz_screen.dart';
 
 class TopicDetailsScreen extends StatefulWidget {
   const TopicDetailsScreen({super.key, required this.topic});
@@ -82,6 +84,14 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
     }
   }
 
+  Future<void> _takeQuiz() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => QuizScreen(topicId: topic.id)),
+    );
+    final status = await ProgressService.getTopicStatus(topic.id);
+    if (mounted) setState(() => _status = status);
+  }
+
   Future<void> _openLink(String url) async {
     var opened = false;
     try {
@@ -114,6 +124,7 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
     final isInProgress = _status == ProgressService.inProgress;
     final isCompleted = _status == ProgressService.completed;
     final canAct = !_isLoading && !_isSaving;
+    final hasQuiz = quizQuestions.containsKey(topic.id);
     final resources = topicResources[topic.id] ?? const <LearningResource>[];
     final statusLabel = isCompleted
         ? 'Completed'
@@ -221,11 +232,17 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
               const SizedBox(width: AppSpacing.small),
               Expanded(
                 child: FilledButton(
-                  onPressed: canAct && !isCompleted
-                      ? () => _setStatus(ProgressService.completed)
-                      : null,
+                  onPressed: !canAct
+                      ? null
+                      : hasQuiz
+                      ? _takeQuiz
+                      : isCompleted
+                      ? null
+                      : () => _setStatus(ProgressService.completed),
                   child: Text(
-                    isCompleted ? 'Completed' : 'Mark as Completed',
+                    hasQuiz
+                        ? (isCompleted ? 'Retake Quiz' : 'Take Quiz')
+                        : (isCompleted ? 'Completed' : 'Mark as Completed'),
                   ),
                 ),
               ),
