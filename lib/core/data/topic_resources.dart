@@ -167,6 +167,196 @@ const _thm = LearningResource(
   'Practice',
   'https://tryhackme.com/',
 );
+const _nist80061 = LearningResource(
+  'NIST SP 800-61: Incident Handling',
+  'Standard',
+  'https://csrc.nist.gov/pubs/sp/800/61/r2/final',
+);
+const _navigator = LearningResource(
+  'ATT&CK Navigator',
+  'Tool',
+  'https://mitre-attack.github.io/attack-navigator/',
+);
+const _securityOnion = LearningResource(
+  'Security Onion Documentation',
+  'Reference',
+  'https://docs.securityonion.net/',
+);
+const _wazuh = LearningResource(
+  'Wazuh Documentation',
+  'Reference',
+  'https://documentation.wazuh.com/',
+);
+const _otx = LearningResource(
+  'AlienVault OTX',
+  'Reference',
+  'https://otx.alienvault.com/',
+);
+const _misp = LearningResource(
+  'MISP Project',
+  'Reference',
+  'https://www.misp-project.org/',
+);
+const _headerAnalyzer = LearningResource(
+  'Google Messageheader',
+  'Tool',
+  'https://toolbox.googleapps.com/apps/messageheader/',
+);
+const _apwg = LearningResource(
+  'Anti-Phishing Working Group',
+  'Reference',
+  'https://apwg.org/',
+);
+const _letsdefend = LearningResource(
+  'LetsDefend',
+  'Practice',
+  'https://letsdefend.io/',
+);
+const _cyberdefenders = LearningResource(
+  'CyberDefenders',
+  'Practice',
+  'https://cyberdefenders.org/',
+);
+const _burpDocs = LearningResource(
+  'Burp Suite Documentation',
+  'Reference',
+  'https://portswigger.net/burp/documentation',
+);
+const _juiceShop = LearningResource(
+  'OWASP Juice Shop',
+  'Practice',
+  'https://owasp.org/www-project-juice-shop/',
+);
+const _psSqli = LearningResource(
+  'PortSwigger: SQL injection',
+  'Course',
+  'https://portswigger.net/web-security/sql-injection',
+);
+const _psXss = LearningResource(
+  'PortSwigger: Cross-site scripting',
+  'Course',
+  'https://portswigger.net/web-security/cross-site-scripting',
+);
+const _psAuth = LearningResource(
+  'PortSwigger: Authentication',
+  'Course',
+  'https://portswigger.net/web-security/authentication',
+);
+const _psAccess = LearningResource(
+  'PortSwigger: Access control',
+  'Course',
+  'https://portswigger.net/web-security/access-control',
+);
+const _psCsrf = LearningResource(
+  'PortSwigger: CSRF',
+  'Course',
+  'https://portswigger.net/web-security/csrf',
+);
+const _psSsrf = LearningResource(
+  'PortSwigger: SSRF',
+  'Course',
+  'https://portswigger.net/web-security/ssrf',
+);
+const _cheatSqli = LearningResource(
+  'OWASP SQL Injection Prevention',
+  'Reference',
+  'https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html',
+);
+const _cheatXss = LearningResource(
+  'OWASP XSS Prevention',
+  'Reference',
+  'https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html',
+);
+const _cheatAuth = LearningResource(
+  'OWASP Authentication',
+  'Reference',
+  'https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html',
+);
+const _cheatSession = LearningResource(
+  'OWASP Session Management',
+  'Reference',
+  'https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html',
+);
+const _cheatAuthz = LearningResource(
+  'OWASP Authorization',
+  'Reference',
+  'https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html',
+);
+const _cheatInput = LearningResource(
+  'OWASP Input Validation',
+  'Reference',
+  'https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html',
+);
+const _secureCoding = LearningResource(
+  'OWASP Secure Coding Practices',
+  'Guide',
+  'https://owasp.org/www-project-secure-coding-practices-quick-reference-guide/',
+);
+const _ubuntuServer = LearningResource(
+  'Ubuntu Server Documentation',
+  'Reference',
+  'https://documentation.ubuntu.com/server/',
+);
+const _debianApt = LearningResource(
+  'Debian APT Guide',
+  'Reference',
+  'https://wiki.debian.org/Apt',
+);
+const _man7 = LearningResource(
+  'Linux Man Pages',
+  'Reference',
+  'https://man7.org/linux/man-pages/',
+);
+const _bashManual = LearningResource(
+  'GNU Bash Manual',
+  'Reference',
+  'https://www.gnu.org/software/bash/manual/bash.html',
+);
+const _coreutils = LearningResource(
+  'GNU Coreutils Manual',
+  'Reference',
+  'https://www.gnu.org/software/coreutils/manual/coreutils.html',
+);
+const _archSystemd = LearningResource(
+  'Arch Wiki: systemd',
+  'Reference',
+  'https://wiki.archlinux.org/title/Systemd',
+);
+const _archUfw = LearningResource(
+  'Arch Wiki: Uncomplicated Firewall',
+  'Reference',
+  'https://wiki.archlinux.org/title/Uncomplicated_Firewall',
+);
+const _archUsers = LearningResource(
+  'Arch Wiki: Users and groups',
+  'Reference',
+  'https://wiki.archlinux.org/title/Users_and_groups',
+);
+const _archPermissions = LearningResource(
+  'Arch Wiki: File permissions',
+  'Reference',
+  'https://wiki.archlinux.org/title/File_permissions_and_attributes',
+);
+const _openssh = LearningResource(
+  'OpenSSH Manual',
+  'Reference',
+  'https://www.openssh.com/manual.html',
+);
+const _cis = LearningResource(
+  'CIS Benchmarks',
+  'Standard',
+  'https://www.cisecurity.org/cis-benchmarks',
+);
+const _lynis = LearningResource(
+  'Lynis Security Auditing',
+  'Tool',
+  'https://cisofy.com/lynis/',
+);
+const _shellcheck = LearningResource(
+  'ShellCheck',
+  'Tool',
+  'https://www.shellcheck.net/',
+);
 
 const topicResources = <String, List<LearningResource>>{
   'what_is_cybersecurity': [_cisa, _glossary],
@@ -211,34 +401,34 @@ const topicResources = <String, List<LearningResource>>{
   'pentest_vulnerability_assessment': [_nvd, _portswigger],
   'pentest_methodology': [_nist115, _wstg],
   'pentest_reporting_documentation': [_nist115, _wstg],
-  'soc_role_and_tiers': [_cisa, _nistCsf],
-  'soc_logs_and_events': [_cisa, _glossary],
-  'soc_network_monitoring_basics': [_wireshark, _netBasics],
-  'soc_siem_fundamentals': [_cisa, _glossary],
-  'soc_alert_triage': [_attack, _cisa],
-  'soc_threat_intelligence': [_attack, _nvd],
-  'soc_mitre_attack': [_attack, _wstg],
-  'soc_incident_response': [_cisa, _nist115],
-  'soc_phishing_investigation': [_cisa, _attack],
-  'soc_reporting_escalation': [_nist115, _cisa],
-  'web_http_and_sessions': [_http, _web],
-  'web_app_architecture_auth': [_web, _cheats],
-  'web_burp_proxy_basics': [_portswigger, _thm],
-  'web_injection_sqli': [_portswigger, _sql],
-  'web_xss': [_portswigger, _cheats],
-  'web_broken_authentication': [_cheats, _identity],
-  'web_access_control_idor': [_portswigger, _cheats],
-  'web_csrf_ssrf': [_portswigger, _cheats],
-  'web_secure_coding_practices': [_cheats, _wstg],
-  'web_testing_and_reporting': [_wstg, _portswigger],
-  'linux_filesystem_navigation': [_linux, _bandit],
-  'linux_files_text_processing': [_linux, _bandit],
-  'linux_users_permissions': [_linux, _bandit],
-  'linux_processes_services': [_linux, _cisa],
-  'linux_package_management': [_linux, _nistCsf],
-  'linux_networking_commands': [_linux, _wireshark],
-  'linux_logs_monitoring': [_linux, _cisa],
-  'linux_ssh_and_firewall': [_linux, _cisa],
-  'linux_bash_scripting': [_linux, _bandit],
-  'linux_hardening_checklist': [_linux, _cisa],
+  'soc_role_and_tiers': [_nistCsf, _letsdefend],
+  'soc_logs_and_events': [_wazuh, _securityOnion],
+  'soc_network_monitoring_basics': [_wireshark, _securityOnion],
+  'soc_siem_fundamentals': [_wazuh, _securityOnion],
+  'soc_alert_triage': [_letsdefend, _cyberdefenders],
+  'soc_threat_intelligence': [_otx, _misp],
+  'soc_mitre_attack': [_attack, _navigator],
+  'soc_incident_response': [_nist80061, _cisa],
+  'soc_phishing_investigation': [_headerAnalyzer, _apwg],
+  'soc_reporting_escalation': [_nist80061, _cyberdefenders],
+  'web_http_and_sessions': [_http, _cheatSession],
+  'web_app_architecture_auth': [_web, _cheatAuth],
+  'web_burp_proxy_basics': [_burpDocs, _portswigger],
+  'web_injection_sqli': [_psSqli, _cheatSqli],
+  'web_xss': [_psXss, _cheatXss],
+  'web_broken_authentication': [_psAuth, _cheatAuth],
+  'web_access_control_idor': [_psAccess, _cheatAuthz],
+  'web_csrf_ssrf': [_psCsrf, _psSsrf],
+  'web_secure_coding_practices': [_secureCoding, _cheatInput],
+  'web_testing_and_reporting': [_wstg, _juiceShop],
+  'linux_filesystem_navigation': [_linux, _man7],
+  'linux_files_text_processing': [_coreutils, _man7],
+  'linux_users_permissions': [_archUsers, _archPermissions],
+  'linux_processes_services': [_archSystemd, _man7],
+  'linux_package_management': [_debianApt, _ubuntuServer],
+  'linux_networking_commands': [_man7, _ubuntuServer],
+  'linux_logs_monitoring': [_archSystemd, _ubuntuServer],
+  'linux_ssh_and_firewall': [_openssh, _archUfw],
+  'linux_bash_scripting': [_bashManual, _shellcheck],
+  'linux_hardening_checklist': [_cis, _lynis],
 };

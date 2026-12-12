@@ -6,22 +6,22 @@ const socAnalystQuizQuestions = <String, List<QuizQuestion>>{
       'What is the primary mission of a SOC?',
       [
         'Monitor and respond to security incidents',
-        'Develop all company software',
-        'Design office networks',
+        'Develop software security requirements',
+        'Configure security monitoring tools',
       ],
       'A SOC focuses on security monitoring and incident response.',
     ),
     QuizQuestion('A tier 1 analyst mainly:', [
       'Triages and validates alerts',
-      'Approves company budgets',
-      'Repairs all laptops',
+      'Manages executive accounts',
+      'Performs deep malware analysis',
     ], 'Tier 1 analysts perform initial alert triage.'),
     QuizQuestion(
       'Escalation moves an alert to:',
       [
         'An analyst with more context or authority',
-        'The end of a queue only',
-        'An external marketing team',
+        'A closed alert archive',
+        'A nontechnical project manager',
       ],
       'Escalation provides additional expertise or authority.',
     ),
@@ -29,8 +29,8 @@ const socAnalystQuizQuestions = <String, List<QuizQuestion>>{
       'A SOC shift handoff should include:',
       [
         'Open cases and current priorities',
-        'Personal social media posts',
-        'Unrelated hardware receipts',
+        'Personal social media activity',
+        'Unrelated application release notes',
       ],
       'A handoff keeps investigations and priorities continuous.',
     ),
@@ -38,26 +38,30 @@ const socAnalystQuizQuestions = <String, List<QuizQuestion>>{
   'soc_logs_and_events': [
     QuizQuestion('An event log is:', [
       'A record of a system or security event',
-      'A list of network cables',
-      'A password database',
+      'A network topology diagram',
+      'A list of security policies',
     ], 'Logs provide evidence about observed activity.'),
     QuizQuestion(
       'A useful log correlation key is:',
-      ['Timestamp', 'Font size', 'Screen wallpaper'],
+      ['Timestamp', 'User account name', 'Window position'],
       'Time helps associate activity across sources.',
     ),
     QuizQuestion(
       'Host logs are especially useful for:',
       [
         'Activity on a specific system',
-        'Employee salaries',
-        'Desk assignments',
+        'Application source code',
+        'Office badge records',
       ],
       'Host logs show events from one endpoint.',
     ),
     QuizQuestion(
       'Log timestamps should be:',
-      ['Consistent and synchronized', 'Random', 'Deleted after each alert'],
+      [
+        'Consistent and synchronized',
+        'Randomly generated',
+        'Changed after each alert',
+      ],
       'Consistent time keeps correlated events accurate.',
     ),
   ],
@@ -66,22 +70,22 @@ const socAnalystQuizQuestions = <String, List<QuizQuestion>>{
       'NetFlow-style data primarily shows:',
       [
         'Network communication metadata',
-        'A document’s fonts',
-        'A password in clear text',
+        'Application source code',
+        'Password policy documents',
       ],
       'Flow data summarizes who communicated and how much.',
     ),
     QuizQuestion('Packet data provides:', [
       'Detailed network protocol contents',
-      'Only employee names',
-      'A hardware serial inventory',
+      'Application code text',
+      'User account passwords',
     ], 'Packets contain detailed network traffic data.'),
     QuizQuestion(
       'A sudden outbound data spike may indicate:',
       [
         'Possible suspicious transfer',
-        'A normal video refresh',
-        'A monitor calibration',
+        'A routine software update',
+        'A scheduled backup',
       ],
       'Large outbound transfers warrant investigation.',
     ),
@@ -89,8 +93,8 @@ const socAnalystQuizQuestions = <String, List<QuizQuestion>>{
       'Network monitoring helps identify:',
       [
         'Connections and communication patterns',
-        'Paper inventory',
-        'Keyboard layout preferences',
+        'Application update records',
+        'Employee attendance patterns',
       ],
       'Network telemetry reveals traffic patterns.',
     ),
@@ -98,41 +102,45 @@ const socAnalystQuizQuestions = <String, List<QuizQuestion>>{
   'soc_siem_fundamentals': [
     QuizQuestion('A SIEM mainly:', [
       'Collects and analyzes security data',
-      'Mounts network cables',
-      'Backs up office furniture',
+      'Performs network packet routing',
+      'Generates software backups',
     ], 'A SIEM centralizes and searches security telemetry.'),
     QuizQuestion(
       'Normalization makes data:',
       [
         'Consistent across sources',
-        'Encrypted with every key',
-        'Hidden from analysts',
+        'Encrypted in each source format',
+        'Separated from alert rules',
       ],
       'Normalization maps different logs into usable fields.',
     ),
     QuizQuestion(
       'A SIEM detection rule commonly uses:',
-      ['A query and alert conditions', 'A desk schedule', 'A printer queue'],
+      [
+        'A query and alert conditions',
+        'A user roster',
+        'A software license list',
+      ],
       'Rules match event patterns and create alerts.',
     ),
     QuizQuestion('A SIEM dashboard is used to:', [
       'Visualize security activity',
-      'Change application colours',
-      'Order replacement cables',
+      'Change application themes',
+      'Display asset warranty records',
     ], 'Dashboards summarize trends and findings.'),
   ],
   'soc_alert_triage': [
     QuizQuestion('Alert triage determines:', [
       'Whether an alert is valid and what to do',
-      'The office layout',
-      'A vendor’s price',
+      'The severity of an asset risk',
+      'A vendor’s contract status',
     ], 'Triage validates and prioritizes the alert.'),
     QuizQuestion(
       'The first triage step is usually:',
       [
         'Review the alert context',
-        'Delete the alert',
-        'Power off every system',
+        'Archive the alert',
+        'Block all network traffic',
       ],
       'Context determines relevance and possible impact.',
     ),
@@ -141,14 +149,14 @@ const socAnalystQuizQuestions = <String, List<QuizQuestion>>{
       [
         'A benign event incorrectly alerting',
         'A confirmed malicious event',
-        'An unavailable log',
+        'An incomplete query result',
       ],
       'It is an alert that does not represent the suspected threat.',
     ),
     QuizQuestion('Triage notes should:', [
       'Record evidence and disposition',
-      'Use only guesses',
-      'Include unrelated chats',
+      'Use unverified claims',
+      'Include unrelated messages',
     ], 'Clear notes make the case reproducible.'),
   ],
   'soc_threat_intelligence': [
@@ -156,8 +164,8 @@ const socAnalystQuizQuestions = <String, List<QuizQuestion>>{
       'A threat indicator may be:',
       [
         'A malicious IP address or hash',
-        'A building number',
-        'A keyboard shortcut',
+        'A domain registration record',
+        'A known software vulnerability',
       ],
       'Indicators are observables linked to threats.',
     ),
@@ -165,8 +173,8 @@ const socAnalystQuizQuestions = <String, List<QuizQuestion>>{
       'Threat intelligence provides:',
       [
         'Context for adversary activity',
-        'Only a user password',
-        'A guaranteed detection',
+        'A single unverified malware alert',
+        'A user’s local browser history',
       ],
       'It adds actor, motive, confidence and observed behavior.',
     ),
@@ -174,8 +182,8 @@ const socAnalystQuizQuestions = <String, List<QuizQuestion>>{
       'Before blocking an indicator, an analyst should:',
       [
         'Check context and confidence',
-        'Ignore the source',
-        'Block the entire internet',
+        'Ignore the confidence score',
+        'Block all outbound traffic',
       ],
       'False positives and relevance matter.',
     ),
@@ -183,8 +191,8 @@ const socAnalystQuizQuestions = <String, List<QuizQuestion>>{
       'A malware hash is useful for:',
       [
         'Identifying a specific file sample',
-        'Changing display resolution',
-        'Routing web traffic',
+        'Running a vulnerability scan',
+        'Mapping a network route',
       ],
       'Hashes identify file samples consistently.',
     ),
@@ -192,23 +200,23 @@ const socAnalystQuizQuestions = <String, List<QuizQuestion>>{
   'soc_mitre_attack': [
     QuizQuestion(
       'MITRE ATT&CK organizes adversary behavior by:',
-      ['Tactics and techniques', 'Office departments', 'Network cable types'],
+      ['Tactics and techniques', 'Users and groups', 'Protocols and ports'],
       'ATT&CK uses tactics and techniques.',
     ),
     QuizQuestion('A tactic answers:', [
       'What an adversary is trying to achieve',
-      'The serial number of a switch',
-      'A browser theme',
+      'The name of a network host',
+      'A browser extension setting',
     ], 'Tactics represent adversary goals.'),
     QuizQuestion('A technique describes:', [
       'How an adversary performs a goal',
-      'The cost of a license',
-      'A help desk policy',
+      'The size of an audit log',
+      'A technical support process',
     ], 'Techniques describe adversary methods.'),
     QuizQuestion('ATT&CK can help analysts:', [
       'Find detection gaps',
-      'Disable all alerts',
-      'Reset every password',
+      'Disable duplicate detections',
+      'Rank software vulnerabilities',
     ], 'Mapping detections exposes coverage gaps.'),
   ],
   'soc_incident_response': [
@@ -223,18 +231,18 @@ const socAnalystQuizQuestions = <String, List<QuizQuestion>>{
     ),
     QuizQuestion('Containment aims to:', [
       'Limit further incident impact',
-      'Publish every finding immediately',
-      'Erase affected systems',
+      'Publish every finding publicly',
+      'Reinstall affected systems',
     ], 'Containment restricts malicious activity.'),
     QuizQuestion('Evidence should be:', [
       'Preserved with careful handling',
-      'Shared with every person',
-      'Modified to improve it',
+      'Shared with no evidence log',
+      'Converted into an incident summary',
     ], 'Proper preservation maintains reliability.'),
     QuizQuestion('Recovery returns systems to:', [
       'A verified operational state',
-      'An unknown state',
-      'A state with active malware',
+      'An unchanged preincident state',
+      'A state with unverified patches',
     ], 'Recovery uses validation and monitoring.'),
   ],
   'soc_phishing_investigation': [
@@ -242,8 +250,8 @@ const socAnalystQuizQuestions = <String, List<QuizQuestion>>{
       'A phishing header analysis can reveal:',
       [
         'Origin and mail routing details',
-        'A victim’s desktop wallpaper',
-        'A network cable length',
+        'A user’s browser bookmarks',
+        'A network route table',
       ],
       'Headers show sending and routing context.',
     ),
@@ -252,7 +260,7 @@ const socAnalystQuizQuestions = <String, List<QuizQuestion>>{
       [
         'In an isolated authorized environment',
         'Directly on a production workstation',
-        'By forwarding it to everyone',
+        'By uploading it to social media',
       ],
       'Isolation limits risk during analysis.',
     ),
@@ -260,8 +268,8 @@ const socAnalystQuizQuestions = <String, List<QuizQuestion>>{
       'Finding affected recipients helps determine:',
       [
         'The scope of the campaign',
-        'The screen brightness',
-        'The color of a link',
+        'The message display format',
+        'The mailbox storage size',
       ],
       'Recipient searches reveal related impact.',
     ),
@@ -270,7 +278,7 @@ const socAnalystQuizQuestions = <String, List<QuizQuestion>>{
       [
         'Without clicking by using inspection tools',
         'By opening it on every device',
-        'By sharing it publicly',
+        'By posting it in a public forum',
       ],
       'Safe inspection avoids accidental execution.',
     ),
@@ -278,15 +286,19 @@ const socAnalystQuizQuestions = <String, List<QuizQuestion>>{
   'soc_reporting_escalation': [
     QuizQuestion(
       'An incident report should include:',
-      ['Evidence, impact and actions', 'Only a tool list', 'Unverified rumors'],
+      [
+        'Evidence, impact and actions',
+        'Only a tool list',
+        'Unverified hypotheses',
+      ],
       'Clear findings support decisions and response.',
     ),
     QuizQuestion(
       'Escalation should be based on:',
       [
         'Severity and required expertise',
-        'Alphabetical staff names',
-        'The desk location',
+        'Alphabetical incident categories',
+        'The analyst’s physical location',
       ],
       'Severity and ownership guide escalation.',
     ),
@@ -301,8 +313,8 @@ const socAnalystQuizQuestions = <String, List<QuizQuestion>>{
     ),
     QuizQuestion('A timeline helps:', [
       'Show investigation and incident events in order',
-      'Hide evidence gaps',
-      'Replace source logs',
+      'Hide unresolved evidence gaps from the incident report',
+      'Replace original evidence logs with a short summary',
     ], 'Timelines clarify what happened and when.'),
   ],
 };

@@ -1,10 +1,13 @@
 import 'package:cyberpath/core/data/cybersecurity_fundamentals_roadmap.dart';
+import 'package:cyberpath/core/data/linux_sysadmin_quiz_questions.dart';
 import 'package:cyberpath/core/data/linux_sysadmin_roadmap.dart';
 import 'package:cyberpath/core/data/networking_fundamentals_roadmap.dart';
 import 'package:cyberpath/core/data/penetration_testing_roadmap.dart';
 import 'package:cyberpath/core/data/quiz_questions.dart';
+import 'package:cyberpath/core/data/soc_analyst_quiz_questions.dart';
 import 'package:cyberpath/core/data/soc_analyst_roadmap.dart';
 import 'package:cyberpath/core/data/topic_resources.dart';
+import 'package:cyberpath/core/data/web_security_quiz_questions.dart';
 import 'package:cyberpath/core/data/web_security_roadmap.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -82,6 +85,88 @@ void main() {
         greaterThanOrEqualTo(2),
         reason: 'Missing resources for $topicId',
       );
+    }
+  });
+
+  test('every topic resource entry has secure unique URLs', () {
+    for (final entry in topicResources.entries) {
+      expect(
+        entry.value.length,
+        greaterThanOrEqualTo(2),
+        reason: 'Topic ${entry.key} has too few resources',
+      );
+      final urls = entry.value.map((resource) => resource.url).toList();
+      expect(
+        urls.every((url) => url.startsWith('https://')),
+        isTrue,
+        reason: 'Topic ${entry.key} has a non-HTTPS URL',
+      );
+      expect(
+        urls.toSet(),
+        hasLength(urls.length),
+        reason: 'Topic ${entry.key} repeats a resource URL',
+      );
+    }
+  });
+
+  test('new quiz options avoid silly vocabulary', () {
+    final quizMaps = [
+      socAnalystQuizQuestions,
+      webSecurityQuizQuestions,
+      linuxSysadminQuizQuestions,
+    ];
+    const banned = [
+      'wallpaper',
+      'desk',
+      'printer',
+      'font',
+      'colour',
+      'color',
+      'furniture',
+      'monitor calibration',
+    ];
+
+    for (final quizMap in quizMaps) {
+      for (final entry in quizMap.entries) {
+        for (final question in entry.value) {
+          for (final option in question.options) {
+            final lower = option.toLowerCase();
+            for (final word in banned) {
+              expect(
+                lower,
+                isNot(contains(word)),
+                reason: 'Topic ${entry.key} contains "$word" in "$option"',
+              );
+            }
+          }
+        }
+      }
+    }
+  });
+
+  test('new quiz correct options are not disproportionately long', () {
+    final quizMaps = [
+      socAnalystQuizQuestions,
+      webSecurityQuizQuestions,
+      linuxSysadminQuizQuestions,
+    ];
+
+    for (final quizMap in quizMaps) {
+      for (final entry in quizMap.entries) {
+        for (final question in entry.value) {
+          final correctLength = question.options.first.length;
+          final longestWrongLength = question.options
+              .skip(1)
+              .map((option) => option.length)
+              .reduce((a, b) => a > b ? a : b);
+          expect(
+            correctLength,
+            lessThanOrEqualTo(longestWrongLength * 1.6),
+            reason:
+                'Topic ${entry.key}: correct option is too long for ${question.question}',
+          );
+        }
+      }
     }
   });
 }

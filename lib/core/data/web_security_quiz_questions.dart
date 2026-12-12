@@ -5,19 +5,19 @@ const webSecurityQuizQuestions = <String, List<QuizQuestion>>{
     QuizQuestion('HTTP is a:', [
       'Request and response protocol',
       'Database encryption key',
-      'Linux firewall',
+      'FTP file transfer protocol',
     ], 'HTTP defines communication between clients and servers.'),
     QuizQuestion('A 404 status means:', [
       'The requested resource was not found',
-      'The server encrypted the page',
-      'The browser has no cookies',
+      'The server redirected the request',
+      'The browser rejected the cookie',
     ], '404 indicates a missing resource.'),
     QuizQuestion(
       'A session cookie helps:',
       [
         'Associate requests with a session',
-        'Increase page image size',
-        'Compile the server',
+        'Increase page response size',
+        'Cache the server response',
       ],
       'Cookies carry session state in subsequent requests.',
     ),
@@ -25,8 +25,8 @@ const webSecurityQuizQuestions = <String, List<QuizQuestion>>{
       'HTTP request headers include:',
       [
         'Metadata such as Host and Accept',
-        'Only database tables',
-        'Only server passwords',
+        'Only database query text',
+        'Only authentication cookies',
       ],
       'Headers describe requests and client preferences.',
     ),
@@ -36,8 +36,8 @@ const webSecurityQuizQuestions = <String, List<QuizQuestion>>{
       'A typical web application has:',
       [
         'Browser, server and data components',
-        'Only a keyboard',
-        'Only static wallpapers',
+        'Only a database server',
+        'Only a static HTML file',
       ],
       'Web apps span client, server and often data stores.',
     ),
@@ -46,7 +46,7 @@ const webSecurityQuizQuestions = <String, List<QuizQuestion>>{
       [
         'A user or system identity',
         'What every user may do',
-        'The page background',
+        'The browser cache state',
       ],
       'Authentication answers who is requesting access.',
     ),
@@ -55,7 +55,7 @@ const webSecurityQuizQuestions = <String, List<QuizQuestion>>{
       [
         'Permitted actions and resources',
         'A username format',
-        'A browser version',
+        'A browser window size',
       ],
       'Authorization decides what an identity can access.',
     ),
@@ -63,8 +63,8 @@ const webSecurityQuizQuestions = <String, List<QuizQuestion>>{
       'A login request is normally sent to:',
       [
         'A server authentication endpoint',
-        'A DNS cache only',
-        'A local printer',
+        'A network load balancer endpoint',
+        'A static asset delivery endpoint',
       ],
       'The server validates submitted identity data.',
     ),
@@ -74,8 +74,8 @@ const webSecurityQuizQuestions = <String, List<QuizQuestion>>{
       'Burp Proxy is used to:',
       [
         'Inspect and modify authorized HTTP traffic',
-        'Compile operating systems',
-        'Crack Wi-Fi passwords',
+        'Compile application source code',
+        'Analyze local DNS records',
       ],
       'The proxy intercepts web traffic for analysis in a lab.',
     ),
@@ -83,8 +83,8 @@ const webSecurityQuizQuestions = <String, List<QuizQuestion>>{
       'Before interception, a browser should:',
       [
         'Use the proxy listener setting',
-        'Disable every extension',
-        'Change its monitor',
+        'Disable HTTPS certificates',
+        'Enable private browsing',
       ],
       'The browser must send traffic to the proxy listener.',
     ),
@@ -93,14 +93,14 @@ const webSecurityQuizQuestions = <String, List<QuizQuestion>>{
       [
         'Send an edited request again',
         'Scan all open ports',
-        'Create a DNS server',
+        'Configure a DNS record',
       ],
       'Repeater supports controlled request repetition.',
     ),
     QuizQuestion('Proxy testing should stay within:', [
       'A defined authorized scope',
-      'Every public website',
-      'A corporate server outside scope',
+      'Any public training website',
+      'An external production server',
     ], 'Testing must remain authorized.'),
   ],
   'web_injection_sqli': [
@@ -109,7 +109,7 @@ const webSecurityQuizQuestions = <String, List<QuizQuestion>>{
       [
         'Untrusted input changes SQL logic',
         'A server caches static files',
-        'A browser uses HTTPS',
+        'A browser sends a GET request',
       ],
       'Unsafe query construction lets input alter SQL behavior.',
     ),
@@ -118,7 +118,7 @@ const webSecurityQuizQuestions = <String, List<QuizQuestion>>{
       [
         'Input separate from SQL code',
         'Passwords in URLs',
-        'Database names secret automatically',
+        'Database credentials automatically',
       ],
       'Placeholders prevent input from becoming SQL syntax.',
     ),
@@ -126,8 +126,8 @@ const webSecurityQuizQuestions = <String, List<QuizQuestion>>{
       'Least privilege limits:',
       [
         'Database actions available to the app',
-        'Browser screen size',
-        'HTTP status codes',
+        'Browser cache storage for client data',
+        'HTTP response headers for client requests',
       ],
       'The app account should have only needed privileges.',
     ),
@@ -135,8 +135,8 @@ const webSecurityQuizQuestions = <String, List<QuizQuestion>>{
       'A SQL error may help reveal:',
       [
         'The database technology or query behavior',
-        'The user’s password manager',
-        'The site theme',
+        'The application server address',
+        'The user’s browser history',
       ],
       'Errors can disclose useful implementation details.',
     ),
@@ -144,29 +144,33 @@ const webSecurityQuizQuestions = <String, List<QuizQuestion>>{
   'web_xss': [
     QuizQuestion(
       'XSS injects executable content into:',
-      ['A victim’s browser context', 'A database cable', 'A DNS root zone'],
+      [
+        'A victim’s browser context',
+        'A database server context',
+        'A DNS response context',
+      ],
       'XSS runs attacker-controlled script in a browser.',
     ),
     QuizQuestion(
       'Reflected XSS is delivered through:',
       [
         'A request that reflects input in a response',
-        'A server startup script',
-        'A password reset file',
+        'A server configuration setting',
+        'A password policy document',
       ],
       'The malicious input is reflected in the response.',
     ),
     QuizQuestion('Stored XSS is saved by:', [
       'The application and later displayed',
       'The browser cache only',
-      'The operating system kernel',
+      'The application server cache',
     ], 'Stored input persists in application data.'),
     QuizQuestion(
       'Context-sensitive output encoding helps:',
       [
         'Prevent injected browser content',
-        'Encrypt every HTTP request',
-        'Create stronger passwords',
+        'Encrypt application cookies',
+        'Strengthen database passwords',
       ],
       'Encoding depends on whether output is HTML, attributes or scripts.',
     ),
@@ -176,8 +180,8 @@ const webSecurityQuizQuestions = <String, List<QuizQuestion>>{
       'Broken authentication weakens:',
       [
         'Identity or session verification',
-        'Network cable quality',
-        'CSS rendering',
+        'Network session routing',
+        'Page stylesheet rendering',
       ],
       'It allows unauthorized identity or session use.',
     ),
@@ -190,8 +194,8 @@ const webSecurityQuizQuestions = <String, List<QuizQuestion>>{
       'A secure password reset should:',
       [
         'Use validated, short-lived recovery tokens',
-        'Reveal the old password',
-        'Use the same token forever',
+        'Reveal the previous password in account settings',
+        'Use the same recovery token for every reset',
       ],
       'Tokens should expire and be tied to the correct account.',
     ),
@@ -210,28 +214,32 @@ const webSecurityQuizQuestions = <String, List<QuizQuestion>>{
       'IDOR occurs when:',
       [
         'Object references lack authorization checks',
-        'A database uses TLS',
-        'A page uses a long URL',
+        'A database connection uses pooling',
+        'A page uses a public identifier',
       ],
       'The server must check whether the user may access each object.',
     ),
     QuizQuestion(
       'Horizontal access control separates:',
-      ['Users with equal roles', 'HTTP and DNS', 'Desktop and mobile screens'],
+      ['Users with equal roles', 'HTTP and FTP', 'Users in different networks'],
       'It prevents users from accessing peers’ objects.',
     ),
     QuizQuestion(
       'Vertical access control separates:',
       [
         'Users with different privilege levels',
-        'TCP and UDP',
-        'Images and text',
+        'Client and server certificates',
+        'Static and dynamic content',
       ],
       'It prevents lower privilege users from accessing admin functions.',
     ),
     QuizQuestion(
       'Authorization should be enforced:',
-      ['Server-side', 'Only in a hidden form field', 'Only by page colour'],
+      [
+        'Server-side',
+        'Only in a hidden form field',
+        'Only in browser JavaScript',
+      ],
       'Client-side controls are not authoritative.',
     ),
   ],
@@ -241,26 +249,30 @@ const webSecurityQuizQuestions = <String, List<QuizQuestion>>{
       [
         'An unwanted request as a logged-in user',
         'A server to scan every subnet',
-        'A browser to ignore HTTPS',
+        'A browser to ignore certificate errors',
       ],
       'The browser submits requests using the victim’s session.',
     ),
     QuizQuestion(
       'CSRF defenses include:',
-      ['Unpredictable request tokens', 'A larger font', 'A public session ID'],
+      [
+        'Unpredictable request tokens',
+        'A response cache header',
+        'A public session ID',
+      ],
       'Tokens bind protected actions to the legitimate session.',
     ),
     QuizQuestion('SSRF makes a server:', [
       'Request a resource chosen through its own logic',
-      'Store a browser cookie',
-      'Run client JavaScript',
+      'Store session cookies for each browser request',
+      'Read client cookies from the application server',
     ], 'The server becomes the request origin.'),
     QuizQuestion(
       'SSRF defenses should restrict:',
       [
         'Allowed destinations and protocols',
-        'HTML colour names',
-        'Every HTTP method',
+        'Static HTML resources',
+        'Authenticated HTTP methods',
       ],
       'Allowlisting reduces access to internal or unintended services.',
     ),
@@ -268,8 +280,8 @@ const webSecurityQuizQuestions = <String, List<QuizQuestion>>{
   'web_secure_coding_practices': [
     QuizQuestion('Input validation should:', [
       'Check type and allowed values',
-      'Assume the database is safe',
-      'Depend only on browser code',
+      'Trust framework-provided types',
+      'Depend only on client-side checks',
     ], 'Server-side validation reduces unsafe input.'),
     QuizQuestion('Secrets should be:', [
       'Stored outside source code',
@@ -292,8 +304,8 @@ const webSecurityQuizQuestions = <String, List<QuizQuestion>>{
       'A scoped web test should:',
       [
         'Have written target and method boundaries',
-        'Test every public site',
-        'Ignore application owners',
+        'Test every public application in the organization',
+        'Ignore application owners and test without approval',
       ],
       'Authorization and scope keep testing controlled.',
     ),
@@ -301,8 +313,8 @@ const webSecurityQuizQuestions = <String, List<QuizQuestion>>{
       'A good finding includes:',
       [
         'Evidence, impact and remediation',
-        'Only a screenshot',
-        'An unverified guess',
+        'A screenshot without supporting details',
+        'An unverified guess without evidence',
       ],
       'Clear evidence supports remediation decisions.',
     ),
@@ -310,8 +322,8 @@ const webSecurityQuizQuestions = <String, List<QuizQuestion>>{
       'Testing an attack claim should:',
       [
         'Use the minimum needed to validate impact',
-        'Disable every defense',
-        'Delete evidence',
+        'Disable every security control during testing',
+        'Delete evidence before documenting the impact',
       ],
       'Validation should stay safe and reproducible.',
     ),
