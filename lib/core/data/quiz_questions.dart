@@ -1,5 +1,8 @@
 import 'networking_quiz_questions.dart';
 import 'pentest_quiz_questions.dart';
+import 'soc_analyst_quiz_questions.dart';
+import 'web_security_quiz_questions.dart';
+import 'linux_sysadmin_quiz_questions.dart';
 
 class QuizQuestion {
   const QuizQuestion(this.question, this.options, this.explanation);
@@ -288,4 +291,7 @@ const quizQuestions = <String, List<QuizQuestion>>{
   ],
   ...networkingQuizQuestions,
   ...pentestQuizQuestions,
+  ...socAnalystQuizQuestions,
+  ...webSecurityQuizQuestions,
+  ...linuxSysadminQuizQuestions,
 };

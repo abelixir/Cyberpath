@@ -20,7 +20,7 @@ class RoadmapScreen extends StatefulWidget {
 class _RoadmapScreenState extends State<RoadmapScreen> {
   Map<String, String> _statuses = {};
   CareerRoadmap? _roadmap;
-  String _career = '';
+  String _level = 'Complete Beginner';
   bool _isLoading = true;
   Object? _loadError;
 
@@ -39,11 +39,12 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
   Future<void> _loadStatuses() async {
     try {
       final career = await UserPrefs.getCareer();
+      final level = await UserPrefs.getLevel();
       final statuses = await ProgressService.getAllStatuses();
       final roadmap = roadmapForCareer(career);
       if (!mounted) return;
       setState(() {
-        _career = career;
+        _level = level;
         _statuses = statuses;
         _roadmap = roadmap;
         _isLoading = false;
@@ -91,18 +92,6 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
           : ListView(
               padding: const EdgeInsets.all(AppSpacing.medium),
               children: [
-                if (comingSoonCareers.contains(_career)) ...[
-                  Card(
-                    child: ListTile(
-                      leading: const Icon(Icons.info_outline_rounded),
-                      title: Text('$_career is coming soon'),
-                      subtitle: const Text(
-                        'Showing Cybersecurity Fundamentals for now.',
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.medium),
-                ],
                 Text(
                   roadmap!.title,
                   style: theme.textTheme.headlineSmall?.copyWith(
@@ -124,6 +113,12 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
                     number: i + 1,
                     stage: roadmap.stages[i],
                     isFirst: i == 0,
+                    initiallyExpanded:
+                        i ==
+                        recommendedStartStage(_level, roadmap.stages.length),
+                    isRecommended:
+                        i ==
+                        recommendedStartStage(_level, roadmap.stages.length),
                     statuses: _statuses,
                     onTopicTap: _openTopic,
                   ),
@@ -142,6 +137,8 @@ class _StageCard extends StatelessWidget {
     required this.number,
     required this.stage,
     required this.isFirst,
+    required this.initiallyExpanded,
+    required this.isRecommended,
     required this.statuses,
     required this.onTopicTap,
   });
@@ -149,6 +146,8 @@ class _StageCard extends StatelessWidget {
   final int number;
   final RoadmapStage stage;
   final bool isFirst;
+  final bool initiallyExpanded;
+  final bool isRecommended;
   final Map<String, String> statuses;
   final ValueChanged<RoadmapTopic> onTopicTap;
 
@@ -181,6 +180,7 @@ class _StageCard extends StatelessWidget {
 
     return Card(
       child: ExpansionTile(
+        initiallyExpanded: initiallyExpanded,
         tilePadding: const EdgeInsets.symmetric(horizontal: AppSpacing.medium),
         childrenPadding: const EdgeInsets.fromLTRB(
           AppSpacing.medium,
@@ -214,11 +214,22 @@ class _StageCard extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      '$completedTopics/$totalTopics topics',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
+                    child: Row(
+                      children: [
+                        Text(
+                          '$completedTopics/$totalTopics topics',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        if (isRecommended) ...[
+                          const SizedBox(width: AppSpacing.small),
+                          _StatusBadge(
+                            label: 'Recommended start',
+                            color: colorScheme.primary,
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                   _StatusBadge(label: stageStatus, color: stageColor),

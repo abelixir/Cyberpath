@@ -19,4 +19,19 @@ void main() {
     expect(find.text('Introduction to Cybersecurity'), findsNothing);
     expect(find.text('1/4 topics'), findsOneWidget);
   });
+
+  testWidgets('opens the recommended stage for an intermediate user', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'user_career': 'SOC Analyst / Blue Team',
+      'user_level': 'Intermediate',
+    });
+
+    await tester.pumpWidget(const MaterialApp(home: RoadmapScreen()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Recommended start'), findsOneWidget);
+    expect(find.text('Incident Response'), findsWidgets);
+  });
 }

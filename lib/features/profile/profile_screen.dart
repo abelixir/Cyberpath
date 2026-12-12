@@ -10,6 +10,9 @@ const _careers = [
   'Cybersecurity Fundamentals',
   'Networking Fundamentals',
   'Penetration Testing',
+  'SOC Analyst / Blue Team',
+  'Web Application Security',
+  'Linux and System Administration',
 ];
 const _levels = ['Complete Beginner', 'Some Knowledge', 'Intermediate'];
 

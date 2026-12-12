@@ -25,6 +25,7 @@ class _HomeScreenState extends State<HomeScreen> {
   RoadmapTopic? _nextTopic;
   String _nextStage = '';
   String _nextStatus = ProgressService.notStarted;
+  bool _isRecommendedStart = false;
   int _studyMinutes = 0;
   Object? _error;
 
@@ -45,12 +46,30 @@ class _HomeScreenState extends State<HomeScreen> {
 
       RoadmapTopic? nextTopic;
       var nextStage = '';
-      for (final stage in roadmap.stages) {
-        for (final topic in stage.topics) {
-          if (nextTopic == null &&
-              statuses[topic.id] != ProgressService.completed) {
-            nextTopic = topic;
-            nextStage = stage.title;
+      var isRecommendedStart = false;
+      final hasProgress = roadmap.stages
+          .expand((stage) => stage.topics)
+          .any(
+            (topic) =>
+                statuses[topic.id] == ProgressService.completed ||
+                statuses[topic.id] == ProgressService.inProgress,
+          );
+      if (!hasProgress) {
+        final stageIndex = recommendedStartStage(level, roadmap.stages.length);
+        final stage = roadmap.stages[stageIndex];
+        if (stage.topics.isNotEmpty) {
+          nextTopic = stage.topics.first;
+          nextStage = stage.title;
+          isRecommendedStart = true;
+        }
+      } else {
+        for (final stage in roadmap.stages) {
+          for (final topic in stage.topics) {
+            if (nextTopic == null &&
+                statuses[topic.id] != ProgressService.completed) {
+              nextTopic = topic;
+              nextStage = stage.title;
+            }
           }
         }
       }
@@ -64,6 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
         _nextTopic = nextTopic;
         _nextStage = nextStage;
         _nextStatus = statuses[nextTopic?.id] ?? ProgressService.notStarted;
+        _isRecommendedStart = isRecommendedStart;
         _studyMinutes = sessions
             .where((session) => session.isCompleted)
             .fold(0, (total, session) => total + session.durationMinutes);
@@ -133,16 +153,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           Text('Continue your cybersecurity journey', style: muted),
           const SizedBox(height: AppSpacing.large),
-          if (comingSoonCareers.contains(_career))
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.info_outline_rounded),
-                title: Text('$_career is coming soon'),
-                subtitle: const Text(
-                  'Showing Cybersecurity Fundamentals for now.',
-                ),
-              ),
-            ),
           Card(
             child: ListTile(
               leading: const Icon(Icons.shield_outlined),
@@ -187,6 +197,15 @@ class _HomeScreenState extends State<HomeScreen> {
                     const Text('You have completed every topic.')
                   else ...[
                     Text(_nextStage, style: muted),
+                    if (_isRecommendedStart) ...[
+                      Text(
+                        'Recommended start for your level',
+                        style: muted?.copyWith(
+                          color: theme.colorScheme.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                     Text(topic.title, style: theme.textTheme.titleSmall),
                     const SizedBox(height: AppSpacing.medium),
                     Row(

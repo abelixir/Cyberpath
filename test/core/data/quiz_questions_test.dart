@@ -1,7 +1,11 @@
 import 'package:cyberpath/core/data/cybersecurity_fundamentals_roadmap.dart';
+import 'package:cyberpath/core/data/linux_sysadmin_roadmap.dart';
 import 'package:cyberpath/core/data/networking_fundamentals_roadmap.dart';
 import 'package:cyberpath/core/data/penetration_testing_roadmap.dart';
 import 'package:cyberpath/core/data/quiz_questions.dart';
+import 'package:cyberpath/core/data/soc_analyst_roadmap.dart';
+import 'package:cyberpath/core/data/topic_resources.dart';
+import 'package:cyberpath/core/data/web_security_roadmap.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -9,6 +13,9 @@ void main() {
     cybersecurityFundamentalsRoadmap,
     networkingFundamentalsRoadmap,
     penetrationTestingRoadmap,
+    socAnalystRoadmap,
+    webSecurityRoadmap,
+    linuxSysadminRoadmap,
   ];
 
   test('every roadmap topic has a quiz', () {
@@ -55,6 +62,26 @@ void main() {
 
     for (final quizKey in quizQuestions.keys) {
       expect(topicIds, contains(quizKey), reason: 'Unknown topic ID: $quizKey');
+    }
+  });
+
+  test('every new topic has at least two resources', () {
+    final newRoadmaps = [
+      socAnalystRoadmap,
+      webSecurityRoadmap,
+      linuxSysadminRoadmap,
+    ];
+    final topicIds = newRoadmaps
+        .expand((roadmap) => roadmap.stages)
+        .expand((stage) => stage.topics)
+        .map((topic) => topic.id);
+
+    for (final topicId in topicIds) {
+      expect(
+        topicResources[topicId]?.length,
+        greaterThanOrEqualTo(2),
+        reason: 'Missing resources for $topicId',
+      );
     }
   });
 }

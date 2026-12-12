@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/data/roadmap_catalog.dart';
 import '../../core/services/user_prefs.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/app_spacing.dart';
@@ -262,7 +261,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               _optionCard(
                 option,
                 selected: _selectedCareerPath == option.title,
-                comingSoon: comingSoonCareers.contains(option.title),
                 onTap: () => setState(() => _selectedCareerPath = option.title),
               ),
           ],
@@ -289,7 +287,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _Option option, {
     required bool selected,
     required VoidCallback onTap,
-    bool comingSoon = false,
   }) {
     final colorScheme = Theme.of(context).colorScheme;
     return Card(
@@ -302,13 +299,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ),
       ),
       child: ListTile(
-        enabled: !comingSoon,
         onTap: onTap,
         contentPadding: const EdgeInsets.all(AppSpacing.medium),
         leading: Icon(option.icon),
-        title: Text(
-          comingSoon ? '${option.title} (Coming soon)' : option.title,
-        ),
+        title: Text(option.title),
         subtitle: Text(option.description),
         trailing: selected
             ? Icon(Icons.check_circle_rounded, color: colorScheme.primary)

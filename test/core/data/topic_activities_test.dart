@@ -1,7 +1,10 @@
 import 'package:cyberpath/core/data/cybersecurity_fundamentals_roadmap.dart';
+import 'package:cyberpath/core/data/linux_sysadmin_roadmap.dart';
 import 'package:cyberpath/core/data/networking_fundamentals_roadmap.dart';
 import 'package:cyberpath/core/data/penetration_testing_roadmap.dart';
+import 'package:cyberpath/core/data/soc_analyst_roadmap.dart';
 import 'package:cyberpath/core/data/topic_activities.dart';
+import 'package:cyberpath/core/data/web_security_roadmap.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -9,6 +12,9 @@ void main() {
     cybersecurityFundamentalsRoadmap,
     networkingFundamentalsRoadmap,
     penetrationTestingRoadmap,
+    socAnalystRoadmap,
+    webSecurityRoadmap,
+    linuxSysadminRoadmap,
   ];
   final topicIds = roadmaps
       .expand((roadmap) => roadmap.stages)
