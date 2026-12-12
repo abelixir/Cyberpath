@@ -1,4 +1,5 @@
 import 'networking_quiz_questions.dart';
+import 'pentest_quiz_questions.dart';
 
 class QuizQuestion {
   const QuizQuestion(this.question, this.options, this.explanation);
@@ -286,4 +287,5 @@ const quizQuestions = <String, List<QuizQuestion>>{
     ], 'A separate copy survives loss or ransomware.'),
   ],
   ...networkingQuizQuestions,
+  ...pentestQuizQuestions,
 };

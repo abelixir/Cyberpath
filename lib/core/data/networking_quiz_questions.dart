@@ -207,4 +207,206 @@ const networkingQuizQuestions = <String, List<QuizQuestion>>{
       'Charge devices',
     ], 'They isolate broadcast domains.'),
   ],
+  'net_tcp_udp': [
+    QuizQuestion(
+      'Which protocol guarantees ordered, reliable delivery?',
+      ['TCP', 'UDP', 'ARP'],
+      'TCP uses acknowledgements and retransmission.',
+    ),
+    QuizQuestion(
+      'Which is better for live video calls?',
+      ['UDP', 'TCP', 'None'],
+      'UDP has lower delay and tolerates some loss.',
+    ),
+    QuizQuestion('The TCP handshake has how many steps?', [
+      '3',
+      '2',
+      '5',
+    ], 'SYN, SYN-ACK, ACK.'),
+    QuizQuestion('A port number identifies:', [
+      'An application or service on a device',
+      'A device’s MAC address',
+      'A cable',
+    ], 'Ports let one device run many services.'),
+  ],
+  'net_dns': [
+    QuizQuestion('DNS translates:', [
+      'Domain names into IP addresses',
+      'IP addresses into MAC addresses',
+      'Passwords into hashes',
+    ], 'It lets people use names instead of numbers.'),
+    QuizQuestion('Which record maps a name to an IPv4 address?', [
+      'A',
+      'MX',
+      'TXT',
+    ], 'AAAA is used for IPv6.'),
+    QuizQuestion('An MX record is used for:', [
+      'Mail servers',
+      'Web pages',
+      'Printers',
+    ], 'It tells where to deliver email.'),
+    QuizQuestion(
+      'Faking DNS answers to redirect users is:',
+      ['DNS spoofing', 'Subnetting', 'Routing'],
+      'It can send victims to malicious sites.',
+    ),
+  ],
+  'net_dhcp': [
+    QuizQuestion('DHCP automatically provides:', [
+      'IP address settings',
+      'Website content',
+      'Antivirus updates',
+    ], 'It gives address, mask, gateway and DNS.'),
+    QuizQuestion('The first DHCP message is:', [
+      'Discover',
+      'Offer',
+      'Release',
+    ], 'The client broadcasts it to find a server.'),
+    QuizQuestion('A DHCP lease is:', [
+      'The time an address is assigned',
+      'A cable type',
+      'A password',
+    ], 'The client must renew it.'),
+    QuizQuestion('A rogue DHCP server can:', [
+      'Give clients wrong network settings',
+      'Encrypt traffic',
+      'Speed up Wi-Fi',
+    ], 'It can redirect traffic through an attacker.'),
+  ],
+  'net_http_https': [
+    QuizQuestion('HTTPS adds what to HTTP?', [
+      'TLS encryption',
+      'More speed',
+      'DNS',
+    ], 'It protects data in transit.'),
+    QuizQuestion('HTTP status 404 means:', [
+      'Not found',
+      'Server error',
+      'Success',
+    ], '4xx codes are client errors.'),
+    QuizQuestion(
+      'Which method is normally used to submit form data?',
+      ['POST', 'GET', 'TRACE'],
+      'POST sends data in the request body.',
+    ),
+    QuizQuestion('The default HTTPS port is:', [
+      '443',
+      '80',
+      '22',
+    ], 'HTTP uses 80.'),
+  ],
+  'net_common_protocols': [
+    QuizQuestion(
+      'Which protocol gives secure remote command-line access?',
+      ['SSH', 'Telnet', 'HTTP'],
+      'SSH encrypts the session; Telnet does not.',
+    ),
+    QuizQuestion('SMTP is used for:', [
+      'Sending email',
+      'Browsing websites',
+      'Assigning IPs',
+    ], 'It moves mail between servers.'),
+    QuizQuestion('SFTP differs from FTP because it:', [
+      'Encrypts transfers',
+      'Is faster',
+      'Needs no login',
+    ], 'It runs over SSH.'),
+    QuizQuestion('ICMP is mostly used for:', [
+      'Network diagnostics such as ping',
+      'Email',
+      'File sharing',
+    ], 'It reports errors and tests reachability.'),
+  ],
+  'net_configuration': [
+    QuizQuestion('Which command shows IP settings on Windows?', [
+      'ipconfig',
+      'ls',
+      'chmod',
+    ], 'Linux uses ip addr.'),
+    QuizQuestion('A static IP address is:', [
+      'Manually set and fixed',
+      'Assigned randomly each time',
+      'Always private',
+    ], 'Servers often use static addresses.'),
+    QuizQuestion('The default gateway is:', [
+      'The router used to reach other networks',
+      'The DNS server',
+      'The switch port',
+    ], 'Traffic to other networks goes through it.'),
+    QuizQuestion(
+      'Two devices have the same IP on a LAN. This causes:',
+      ['An address conflict', 'Faster speed', 'Better security'],
+      'Addresses must be unique on a network.',
+    ),
+  ],
+  'net_troubleshooting': [
+    QuizQuestion('Which tool tests basic reachability?', [
+      'ping',
+      'nano',
+      'zip',
+    ], 'It sends ICMP echo requests.'),
+    QuizQuestion('traceroute shows:', [
+      'The hops a packet takes',
+      'Saved passwords',
+      'Disk usage',
+    ], 'It helps locate where a path fails.'),
+    QuizQuestion(
+      'Ping works by IP but not by name. Likely problem?',
+      ['DNS', 'Cable', 'Monitor'],
+      'IP connectivity works; name resolution fails.',
+    ),
+    QuizQuestion(
+      'A good first troubleshooting step is:',
+      [
+        'Check physical connections and link status',
+        'Reinstall the OS',
+        'Change all passwords',
+      ],
+      'Start with the simplest, lowest layer.',
+    ),
+  ],
+  'net_wireless_networking': [
+    QuizQuestion('The SSID is:', [
+      'The wireless network name',
+      'The password',
+      'The MAC address',
+    ], 'It identifies the network.'),
+    QuizQuestion('Which Wi-Fi security is strongest?', [
+      'WPA3',
+      'WEP',
+      'Open network',
+    ], 'WEP is broken and easy to crack.'),
+    QuizQuestion(
+      'Which band usually has longer range?',
+      ['2.4 GHz', '5 GHz', 'Both are identical'],
+      '5 GHz is faster but covers less distance.',
+    ),
+    QuizQuestion(
+      'An attacker’s access point copying a real network name is:',
+      ['An evil twin', 'A switch', 'A VLAN'],
+      'Users may connect to it by mistake.',
+    ),
+  ],
+  'net_simulation_practice': [
+    QuizQuestion('Why practice in a simulator?', [
+      'Safe way to test configurations',
+      'It replaces learning theory',
+      'It needs no planning',
+    ], 'Mistakes cost nothing in a lab.'),
+    QuizQuestion('Which tool is a network simulator?', [
+      'Cisco Packet Tracer',
+      'Microsoft Paint',
+      'A PDF reader',
+    ], 'It models devices and links.'),
+    QuizQuestion('Before configuring a lab, you should:', [
+      'Plan addresses and topology',
+      'Skip documentation',
+      'Use random IPs',
+    ], 'A plan prevents conflicts.'),
+    QuizQuestion(
+      'After changing a configuration, you should:',
+      ['Test connectivity', 'Assume it works', 'Delete the lab'],
+      'Verify with ping or traceroute.',
+    ),
+  ],
 };
