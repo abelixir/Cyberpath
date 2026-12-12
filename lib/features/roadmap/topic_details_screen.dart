@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/data/cybersecurity_fundamentals_roadmap.dart';
 import '../../core/data/quiz_questions.dart';
 import '../../core/data/roadmap_catalog.dart';
+import '../../core/data/topic_activities.dart';
 import '../../core/data/topic_resources.dart';
 import '../../core/services/progress_service.dart';
 import '../../core/utils/app_spacing.dart';
@@ -125,6 +126,13 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
     final canAct = !_isLoading && !_isSaving;
     final hasQuiz = quizQuestions.containsKey(topic.id);
     final resources = topicResources[topic.id] ?? const <LearningResource>[];
+    final activities =
+        topicActivities[topic.id] ??
+        [
+          'Create a quick reference sheet for ${topic.title}.',
+          'Explain one objective in your own words with an example.',
+          'Write three review questions and answer them without notes.',
+        ];
     final statusLabel = isCompleted
         ? 'Completed'
         : isInProgress
@@ -151,18 +159,8 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
                     _row(Icons.flag_outlined, objective),
                 ]),
                 ..._section('Practical Activities', [
-                  _row(
-                    Icons.edit_note_rounded,
-                    'Create a quick reference sheet for ${topic.title}.',
-                  ),
-                  _row(
-                    Icons.record_voice_over_outlined,
-                    'Explain one objective in your own words with an example.',
-                  ),
-                  _row(
-                    Icons.quiz_outlined,
-                    'Write three review questions and answer them without notes.',
-                  ),
+                  for (final activity in activities)
+                    _row(Icons.task_alt_outlined, activity),
                 ]),
                 if (topic.prerequisites.isNotEmpty)
                   ..._section('Prerequisites', [

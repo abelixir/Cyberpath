@@ -1,4 +1,5 @@
 import 'package:cyberpath/core/data/cybersecurity_fundamentals_roadmap.dart';
+import 'package:cyberpath/core/data/topic_activities.dart';
 import 'package:cyberpath/features/roadmap/topic_details_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +8,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
+  });
+
+  testWidgets('shows the first practical activity for a topic', (tester) async {
+    final topic = cybersecurityFundamentalsRoadmap.stages.first.topics.first;
+
+    await tester.pumpWidget(
+      MaterialApp(home: TopicDetailsScreen(topic: topic)),
+    );
+    await tester.pumpAndSettle();
+
+    final activityFinder = find.text(topicActivities[topic.id]!.first);
+    await tester.scrollUntilVisible(activityFinder, 400);
+    await tester.pumpAndSettle();
+
+    expect(activityFinder, findsOneWidget);
   });
 
   testWidgets('saves and restores notes for the topic', (tester) async {
