@@ -9,6 +9,7 @@ import '../../core/data/topic_activities.dart';
 import '../../core/data/topic_resources.dart';
 import '../../core/services/progress_service.dart';
 import '../../core/utils/app_spacing.dart';
+import '../../shared/widgets/app_ui_components.dart';
 import 'quiz_screen.dart';
 
 class TopicDetailsScreen extends StatefulWidget {
@@ -107,14 +108,14 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
 
   List<Widget> _section(String title, List<Widget> children) => [
     const SizedBox(height: AppSpacing.large),
-    Text(title, style: Theme.of(context).textTheme.titleMedium),
+    SectionHeader(title: title),
     const SizedBox(height: AppSpacing.small),
     Card(child: Column(children: children)),
   ];
 
   Widget _row(IconData icon, String text) => ListTile(
     dense: true,
-    leading: Icon(icon, size: 18, color: Theme.of(context).colorScheme.primary),
+    leading: AppListIcon(icon: icon, size: 34, iconSize: 18),
     title: Text(text),
   );
 
@@ -138,6 +139,11 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
         : isInProgress
         ? 'In Progress'
         : 'Not Started';
+    final appStatus = isCompleted
+        ? AppStatus.completed
+        : isInProgress
+        ? AppStatus.inProgress
+        : AppStatus.notStarted;
 
     return Scaffold(
       appBar: AppBar(title: Text(topic.title)),
@@ -146,14 +152,33 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
           : ListView(
               padding: const EdgeInsets.all(AppSpacing.medium),
               children: [
-                Text(topic.title, style: theme.textTheme.headlineSmall),
-                const SizedBox(height: AppSpacing.small),
                 Text(
-                  '${topic.difficulty} · $statusLabel',
-                  style: TextStyle(color: theme.colorScheme.primary),
+                  topic.title,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-                const SizedBox(height: AppSpacing.medium),
-                Text(topic.description),
+                const SizedBox(height: AppSpacing.small),
+                Wrap(
+                  spacing: AppSpacing.small,
+                  runSpacing: AppSpacing.small,
+                  children: [
+                    StatusChip(status: appStatus, label: statusLabel),
+                    Chip(
+                      label: Text(topic.difficulty),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ],
+                ),
+                ..._section('About', [
+                  Padding(
+                    padding: const EdgeInsets.all(AppSpacing.medium),
+                    child: Text(
+                      topic.description,
+                      style: theme.textTheme.bodyMedium?.copyWith(height: 1.5),
+                    ),
+                  ),
+                ]),
                 ..._section('Learning Objectives', [
                   for (final objective in topic.objectives)
                     _row(Icons.flag_outlined, objective),
@@ -174,37 +199,54 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
                   ..._section('Learning Resources', [
                     for (final resource in resources)
                       ListTile(
+                        leading: AppListIcon(
+                          icon: _resourceIcon(resource.type),
+                          size: 36,
+                          iconSize: 18,
+                        ),
                         title: Text(resource.title),
                         subtitle: Text(resource.type),
-                        trailing: const Icon(Icons.open_in_new_rounded),
+                        trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: () => _openLink(resource.url),
                       ),
                   ]),
                 const SizedBox(height: AppSpacing.large),
-                Text('My Notes', style: theme.textTheme.titleMedium),
+                const SectionHeader(title: 'My notes'),
                 const SizedBox(height: AppSpacing.small),
-                TextField(
-                  controller: _notesController,
-                  minLines: 4,
-                  maxLines: 8,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
-                    hintText: 'Write your notes for this topic...',
-                    border: OutlineInputBorder(),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.medium),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        TextField(
+                          controller: _notesController,
+                          minLines: 4,
+                          maxLines: 8,
+                          textCapitalization: TextCapitalization.sentences,
+                          decoration: const InputDecoration(
+                            hintText: 'Write your notes for this topic...',
+                          ),
+                          onChanged: (_) =>
+                              setState(() => _notesMessage = null),
+                        ),
+                        const SizedBox(height: AppSpacing.small),
+                        FilledButton.icon(
+                          onPressed: _saveNotes,
+                          icon: const Icon(Icons.save_outlined),
+                          label: const Text('Save Notes'),
+                        ),
+                        if (_notesMessage != null) ...[
+                          const SizedBox(height: AppSpacing.small),
+                          Text(
+                            _notesMessage!,
+                            style: TextStyle(color: theme.colorScheme.primary),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
-                  onChanged: (_) => setState(() => _notesMessage = null),
                 ),
-                const SizedBox(height: AppSpacing.small),
-                FilledButton.icon(
-                  onPressed: _saveNotes,
-                  icon: const Icon(Icons.save_outlined),
-                  label: const Text('Save Notes'),
-                ),
-                if (_notesMessage != null)
-                  Text(
-                    _notesMessage!,
-                    style: TextStyle(color: theme.colorScheme.primary),
-                  ),
               ],
             ),
       bottomNavigationBar: SafeArea(
@@ -248,5 +290,15 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
         ),
       ),
     );
+  }
+
+  IconData _resourceIcon(String type) {
+    final normalizedType = type.toLowerCase();
+    if (normalizedType.contains('video')) return Icons.play_circle_outline;
+    if (normalizedType.contains('book') || normalizedType.contains('article')) {
+      return Icons.menu_book_outlined;
+    }
+    if (normalizedType.contains('course')) return Icons.school_outlined;
+    return Icons.link_rounded;
   }
 }

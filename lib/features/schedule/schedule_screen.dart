@@ -6,6 +6,7 @@ import '../../core/models/study_session.dart';
 import '../../core/services/schedule_service.dart';
 import '../../core/services/user_prefs.dart';
 import '../../core/utils/app_spacing.dart';
+import '../../shared/widgets/app_ui_components.dart';
 
 class ScheduleScreen extends StatefulWidget {
   const ScheduleScreen({super.key, this.onMenuPressed});
@@ -269,17 +270,10 @@ class _ScheduleHeader extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.medium),
         child: Row(
           children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Icon(
-                Icons.calendar_month_rounded,
-                color: theme.colorScheme.primary,
-              ),
+            const AppListIcon(
+              icon: Icons.calendar_month_rounded,
+              size: 48,
+              iconSize: 24,
             ),
             const SizedBox(width: AppSpacing.medium),
             Expanded(
@@ -336,12 +330,7 @@ class _SessionSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          title,
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        SectionHeader(title: title),
         const SizedBox(height: AppSpacing.medium),
         if (sessions.isEmpty)
           Card(
@@ -388,16 +377,16 @@ class _SessionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final statusColor = session.isCompleted
-        ? colorScheme.primary
-        : session.startTime.isBefore(DateTime.now())
-        ? colorScheme.onSurfaceVariant
-        : colorScheme.primary;
     final statusLabel = session.isCompleted
         ? 'Completed'
         : session.startTime.isBefore(DateTime.now())
         ? 'Past'
         : 'Upcoming';
+    final appStatus = session.isCompleted
+        ? AppStatus.completed
+        : session.startTime.isBefore(DateTime.now())
+        ? AppStatus.notStarted
+        : AppStatus.inProgress;
     final topicTitle = _topicTitle(session.topicId);
 
     return Card(
@@ -418,23 +407,7 @@ class _SessionCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: AppSpacing.small),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: statusColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                  child: Text(
-                    statusLabel,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: statusColor,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
+                StatusChip(status: appStatus, label: statusLabel),
               ],
             ),
             const SizedBox(height: AppSpacing.medium),

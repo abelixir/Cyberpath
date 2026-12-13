@@ -4,6 +4,7 @@ import '../../core/services/user_prefs.dart';
 import '../../core/services/schedule_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/app_spacing.dart';
+import '../../shared/widgets/app_ui_components.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, this.onMenuPressed, this.onThemeChanged});
@@ -111,12 +112,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           : ListView(
               padding: const EdgeInsets.all(AppSpacing.medium),
               children: [
-                Text(
-                  'Appearance',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+                const SectionHeader(title: 'Appearance'),
                 const SizedBox(height: AppSpacing.small),
                 Text(
                   'Choose a color theme for CyberPath.',
@@ -136,24 +132,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         for (final mode in AppThemeMode.values)
                           RadioListTile<AppThemeMode>(
                             value: mode,
+                            selected: _themeMode == mode,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.medium,
+                            ),
                             title: Text(_themeLabel(mode)),
-                            secondary: Icon(switch (mode) {
-                              AppThemeMode.light => Icons.light_mode_outlined,
-                              AppThemeMode.dark => Icons.dark_mode_outlined,
-                              AppThemeMode.blue => Icons.water_drop_outlined,
-                            }),
+                            subtitle: Text(_themeDescription(mode)),
+                            secondary: _ThemeSwatch(mode: mode),
                           ),
                       ],
                     ),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.large),
-                Text(
-                  'Study reminders',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+                const SectionHeader(title: 'Study reminders'),
                 const SizedBox(height: AppSpacing.small),
                 Text(
                   'Get a notification when a study session begins.',
@@ -186,3 +178,32 @@ String _themeLabel(AppThemeMode mode) => switch (mode) {
   AppThemeMode.dark => 'Dark',
   AppThemeMode.blue => 'Blue',
 };
+
+String _themeDescription(AppThemeMode mode) => switch (mode) {
+  AppThemeMode.light => 'Warm, light surfaces',
+  AppThemeMode.dark => 'Calm charcoal palette',
+  AppThemeMode.blue => 'Deep navy with cool accents',
+};
+
+class _ThemeSwatch extends StatelessWidget {
+  const _ThemeSwatch({required this.mode});
+
+  final AppThemeMode mode;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = AppTheme.forMode(mode);
+    final background = theme.scaffoldBackgroundColor;
+    final accent = theme.colorScheme.primary;
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: background,
+        shape: BoxShape.circle,
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+      ),
+      child: Icon(Icons.circle, size: 15, color: accent),
+    );
+  }
+}

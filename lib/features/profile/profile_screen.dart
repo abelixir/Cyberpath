@@ -5,6 +5,7 @@ import '../../core/services/progress_service.dart';
 import '../../core/services/schedule_service.dart';
 import '../../core/services/user_prefs.dart';
 import '../../core/utils/app_spacing.dart';
+import '../../shared/widgets/app_ui_components.dart';
 
 const _careers = [
   'Cybersecurity Fundamentals',
@@ -275,54 +276,83 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: AppSpacing.small),
                 Text(_career, style: heading),
                 const SizedBox(height: AppSpacing.medium),
-                LinearProgressIndicator(
-                  value: progress.completion,
-                  minHeight: 6,
-                  backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                ),
-                const SizedBox(height: AppSpacing.small),
-                Text(
-                  '${progress.completionPercent}% roadmap progress · ${progress.completedTopics} of ${progress.totalTopics} topics completed',
-                  style: muted,
+                ProgressCardHeader(
+                  completion: progress.completion,
+                  completedTopics: progress.completedTopics,
+                  totalTopics: progress.totalTopics,
+                  title: 'Roadmap progress',
+                  subtitle:
+                      '${progress.completionPercent}% roadmap progress · '
+                      '${progress.completedTopics} of ${progress.totalTopics} '
+                      'topics completed',
                 ),
               ],
             ),
           ),
         ),
         const SizedBox(height: AppSpacing.large),
-        Text('Learning statistics', style: heading),
-        const SizedBox(height: AppSpacing.medium),
-        Card(
-          child: Column(
+        const SectionHeader(title: 'Learning statistics'),
+        const SizedBox(height: AppSpacing.small),
+        LayoutBuilder(
+          builder: (context, constraints) => Wrap(
+            spacing: AppSpacing.small,
+            runSpacing: AppSpacing.small,
             children: [
               for (final stat in [
-                ('Completed topics', progress.completedTopics),
-                ('In-progress topics', progress.inProgressTopics),
-                ('Study sessions', _totalSessions),
-                ('Completed sessions', _completedSessions),
+                (
+                  Icons.check_circle_outline_rounded,
+                  '${progress.completedTopics}',
+                  'Completed topics',
+                ),
+                (
+                  Icons.play_circle_outline_rounded,
+                  '${progress.inProgressTopics}',
+                  'In-progress topics',
+                ),
+                (
+                  Icons.calendar_month_outlined,
+                  '$_totalSessions',
+                  'Study sessions',
+                ),
+                (
+                  Icons.event_available_outlined,
+                  '$_completedSessions',
+                  'Completed sessions',
+                ),
               ])
-                ListTile(
-                  dense: true,
-                  title: Text(stat.$1),
-                  trailing: Text('${stat.$2}', style: heading),
+                SizedBox(
+                  width: (constraints.maxWidth - AppSpacing.small) / 2,
+                  child: StatCard(
+                    icon: stat.$1,
+                    value: stat.$2,
+                    label: stat.$3,
+                  ),
                 ),
             ],
           ),
         ),
         const SizedBox(height: AppSpacing.large),
-        Text('Settings', style: heading),
+        const SectionHeader(title: 'Settings'),
         const SizedBox(height: AppSpacing.medium),
         Card(
           child: Column(
             children: [
               ListTile(
-                leading: const Icon(Icons.person_outline_rounded),
+                leading: const AppListIcon(
+                  icon: Icons.person_outline_rounded,
+                  size: 36,
+                  iconSize: 18,
+                ),
                 title: const Text('Edit Profile'),
                 subtitle: Text('Update your display name', style: muted),
                 onTap: _editName,
               ),
               ListTile(
-                leading: const Icon(Icons.tune_rounded),
+                leading: const AppListIcon(
+                  icon: Icons.tune_rounded,
+                  size: 36,
+                  iconSize: 18,
+                ),
                 title: const Text('Learning Preferences'),
                 subtitle: Text('Change career path and level', style: muted),
                 onTap: _editPreferences,

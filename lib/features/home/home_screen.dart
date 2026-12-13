@@ -6,6 +6,7 @@ import '../../core/services/progress_service.dart';
 import '../../core/services/schedule_service.dart';
 import '../../core/services/user_prefs.dart';
 import '../../core/utils/app_spacing.dart';
+import '../../shared/widgets/app_ui_components.dart';
 import '../roadmap/topic_details_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -132,16 +133,18 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildContent(ThemeData theme, RoadmapProgress progress) {
-    final heading = theme.textTheme.titleMedium?.copyWith(
-      fontWeight: FontWeight.w600,
-    );
     final muted = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
     final topic = _nextTopic;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppSpacing.medium),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.medium,
+        AppSpacing.medium,
+        AppSpacing.medium,
+        AppSpacing.xlarge,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -153,45 +156,61 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           Text('Continue your cybersecurity journey', style: muted),
           const SizedBox(height: AppSpacing.large),
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.shield_outlined),
-              title: Text(_career, style: heading),
-              subtitle: Text(_level, style: muted),
-            ),
-          ),
+          SectionHeader(title: 'Your current path'),
+          const SizedBox(height: AppSpacing.small),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.medium),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Overall progress · ${progress.completionPercent}%',
-                    style: heading,
+                  Row(
+                    children: [
+                      const AppListIcon(
+                        icon: Icons.shield_outlined,
+                        size: 44,
+                        iconSize: 23,
+                      ),
+                      const SizedBox(width: AppSpacing.medium),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _career,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.xsmall),
+                            Chip(
+                              label: Text(_level),
+                              visualDensity: VisualDensity.compact,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: AppSpacing.medium),
-                  LinearProgressIndicator(
-                    value: progress.completion,
-                    minHeight: 8,
-                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                  ),
-                  const SizedBox(height: AppSpacing.small),
-                  Text(
-                    '${progress.completedTopics} topics completed',
-                    style: muted,
+                  const SizedBox(height: AppSpacing.large),
+                  ProgressCardHeader(
+                    completion: progress.completion,
+                    completedTopics: progress.completedTopics,
+                    totalTopics: progress.totalTopics,
+                    subtitle: '${progress.completedTopics} topics completed',
                   ),
                 ],
               ),
             ),
           ),
+          const SizedBox(height: AppSpacing.large),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.medium),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Continue Learning', style: heading),
+                  SectionHeader(title: 'Continue learning'),
                   const SizedBox(height: AppSpacing.medium),
                   if (topic == null)
                     const Text('You have completed every topic.')
@@ -206,12 +225,29 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                     ],
-                    Text(topic.title, style: theme.textTheme.titleSmall),
+                    Text(
+                      topic.title,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     const SizedBox(height: AppSpacing.medium),
                     Row(
                       children: [
-                        Text(topic.difficulty, style: muted),
-                        const Spacer(),
+                        Expanded(
+                          child: Wrap(
+                            spacing: AppSpacing.small,
+                            runSpacing: AppSpacing.xsmall,
+                            children: [
+                              StatusChip(status: _statusFor(_nextStatus)),
+                              Chip(
+                                label: Text(topic.difficulty),
+                                visualDensity: VisualDensity.compact,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.small),
                         FilledButton.icon(
                           onPressed: _openNextTopic,
                           icon: const Icon(Icons.arrow_forward_rounded),
@@ -229,25 +265,31 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           const SizedBox(height: AppSpacing.medium),
-          Text('Your stats', style: heading),
+          const SectionHeader(title: 'Your stats'),
           const SizedBox(height: AppSpacing.small),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (final stat in [
-                ('Study Time', _studyTime),
-                ('Completed', '${progress.completedTopics}'),
-                ('In Progress', '${progress.inProgressTopics}'),
+                (Icons.schedule_outlined, _studyTime, 'Study time'),
+                (
+                  Icons.check_circle_outline_rounded,
+                  '${progress.completedTopics}',
+                  'Completed',
+                ),
+                (
+                  Icons.play_circle_outline_rounded,
+                  '${progress.inProgressTopics}',
+                  'In progress',
+                ),
               ])
                 Expanded(
-                  child: Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.small),
-                      child: Column(
-                        children: [
-                          Text(stat.$2, style: heading),
-                          Text(stat.$1, style: muted),
-                        ],
-                      ),
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: AppSpacing.small),
+                    child: StatCard(
+                      icon: stat.$1,
+                      value: stat.$2,
+                      label: stat.$3,
                     ),
                   ),
                 ),
@@ -256,7 +298,10 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: AppSpacing.medium),
           Card(
             child: ListTile(
-              leading: const Icon(Icons.lightbulb_outline_rounded),
+              leading: const AppListIcon(
+                icon: Icons.lightbulb_outline_rounded,
+                size: 40,
+              ),
               title: const Text("Today's recommendation"),
               subtitle: Text(
                 topic == null
@@ -269,4 +314,10 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+
+  AppStatus _statusFor(String status) => switch (status) {
+    ProgressService.completed => AppStatus.completed,
+    ProgressService.inProgress => AppStatus.inProgress,
+    _ => AppStatus.notStarted,
+  };
 }

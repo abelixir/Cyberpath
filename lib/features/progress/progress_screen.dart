@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../../core/data/roadmap_catalog.dart';
 import '../../core/services/progress_service.dart';
 import '../../core/services/user_prefs.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/utils/app_spacing.dart';
+import '../../shared/widgets/app_ui_components.dart';
 
 class ProgressScreen extends StatefulWidget {
   const ProgressScreen({super.key, this.onMenuPressed});
@@ -81,61 +83,19 @@ class _ProgressScreenState extends State<ProgressScreen> {
         Card(
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.medium),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(
-                  width: 88,
-                  height: 88,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      SizedBox.expand(
-                        child: CircularProgressIndicator(
-                          value: progress.completion,
-                          strokeWidth: 8,
-                          strokeCap: StrokeCap.round,
-                          backgroundColor:
-                              theme.colorScheme.surfaceContainerHighest,
-                          valueColor: AlwaysStoppedAnimation(
-                            theme.colorScheme.primary,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        '${progress.completionPercent}%',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
+                ProgressCardHeader(
+                  completion: progress.completion,
+                  completedTopics: progress.completedTopics,
+                  totalTopics: progress.totalTopics,
                 ),
-                const SizedBox(width: AppSpacing.medium),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Overall completion',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.small),
-                      Text(
-                        '${progress.completedTopics} of ${progress.totalTopics} topics completed',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Keep building your skills one topic at a time.',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
+                const SizedBox(height: AppSpacing.small),
+                Text(
+                  'Keep building your skills one topic at a time.',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -145,12 +105,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
         const SizedBox(height: AppSpacing.medium),
         _ProgressStatsRow(progress: progress),
         const SizedBox(height: AppSpacing.large),
-        Text(
-          'Stage Progress',
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        const SectionHeader(title: 'Stage progress'),
         const SizedBox(height: AppSpacing.medium),
         Card(
           child: Padding(
@@ -186,76 +141,29 @@ class _ProgressStatsRow extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: _ProgressStatCard(
+          child: StatCard(
             icon: Icons.check_circle_outline_rounded,
             value: '${progress.completedTopics}',
             label: 'Completed',
           ),
         ),
-        SizedBox(width: AppSpacing.small),
+        const SizedBox(width: AppSpacing.small),
         Expanded(
-          child: _ProgressStatCard(
+          child: StatCard(
             icon: Icons.play_circle_outline_rounded,
             value: '${progress.inProgressTopics}',
             label: 'In progress',
           ),
         ),
-        SizedBox(width: AppSpacing.small),
+        const SizedBox(width: AppSpacing.small),
         Expanded(
-          child: _ProgressStatCard(
+          child: StatCard(
             icon: Icons.radio_button_unchecked_rounded,
             value: '${progress.remainingTopics}',
             label: 'Remaining',
           ),
         ),
       ],
-    );
-  }
-}
-
-class _ProgressStatCard extends StatelessWidget {
-  const _ProgressStatCard({
-    required this.icon,
-    required this.value,
-    required this.label,
-  });
-
-  final IconData icon;
-  final String value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.small,
-          vertical: AppSpacing.medium,
-        ),
-        child: Column(
-          children: [
-            Icon(icon, size: 19, color: colorScheme.onSurfaceVariant),
-            const SizedBox(height: AppSpacing.small),
-            Text(
-              value,
-              style: Theme.of(
-                context,
-              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -273,7 +181,9 @@ class _StageProgressRow extends StatelessWidget {
         (stage.completedTopics > 0 || stage.inProgressTopics > 0) &&
         !isComplete;
     final colorScheme = Theme.of(context).colorScheme;
-    final color = isComplete || isActive
+    final color = isComplete
+        ? AppSemanticColors.of(context).success
+        : isActive
         ? colorScheme.primary
         : colorScheme.onSurfaceVariant;
 

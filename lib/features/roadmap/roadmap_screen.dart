@@ -4,7 +4,9 @@ import '../../core/data/cybersecurity_fundamentals_roadmap.dart';
 import '../../core/data/roadmap_catalog.dart';
 import '../../core/services/progress_service.dart';
 import '../../core/services/user_prefs.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/utils/app_spacing.dart';
+import '../../shared/widgets/app_ui_components.dart';
 import 'topic_details_screen.dart';
 
 class RoadmapScreen extends StatefulWidget {
@@ -172,11 +174,17 @@ class _StageCard extends StatelessWidget {
         : isFirst
         ? 'Start here'
         : 'Not started';
+    final success = AppSemanticColors.of(context).success;
     final stageColor = isComplete
-        ? colorScheme.primary
+        ? success
         : hasProgress || isFirst
         ? colorScheme.primary
         : colorScheme.onSurfaceVariant;
+    final appStatus = isComplete
+        ? AppStatus.completed
+        : hasProgress
+        ? AppStatus.inProgress
+        : AppStatus.notStarted;
 
     return Card(
       child: ExpansionTile(
@@ -223,22 +231,25 @@ class _StageCard extends StatelessWidget {
                     ),
                   ),
                   if (isRecommended)
-                    _StatusBadge(
-                      label: 'Recommended start',
-                      color: colorScheme.primary,
+                    Chip(
+                      avatar: Icon(
+                        Icons.auto_awesome_outlined,
+                        size: 14,
+                        color: colorScheme.primary,
+                      ),
+                      label: const Text('Recommended start'),
+                      visualDensity: VisualDensity.compact,
                     ),
-                  _StatusBadge(label: stageStatus, color: stageColor),
+                  StatusChip(status: appStatus, label: stageStatus),
                 ],
               ),
-              const SizedBox(height: AppSpacing.small),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(99),
-                child: LinearProgressIndicator(
-                  value: progress,
-                  minHeight: 4,
-                  backgroundColor: colorScheme.surfaceContainerHighest,
-                  valueColor: AlwaysStoppedAnimation(stageColor),
-                ),
+              const SizedBox(height: AppSpacing.medium),
+              ProgressCardHeader(
+                title: 'Stage progress',
+                completion: progress,
+                completedTopics: completedTopics,
+                totalTopics: totalTopics,
+                color: stageColor,
               ),
             ],
           ),
@@ -288,31 +299,6 @@ class _StageNumber extends StatelessWidget {
   }
 }
 
-class _StatusBadge extends StatelessWidget {
-  const _StatusBadge({required this.label, required this.color});
-
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(99),
-      ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: color,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-}
-
 class _TopicRow extends StatelessWidget {
   const _TopicRow({
     required this.topic,
@@ -326,8 +312,10 @@ class _TopicRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final statusPresentation = _topicStatusPresentation(status, colorScheme);
+    final statusPresentation = _topicStatusPresentation(
+      status,
+      Theme.of(context),
+    );
     return InkWell(
       borderRadius: BorderRadius.circular(10),
       onTap: onTap,
@@ -350,7 +338,10 @@ class _TopicRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.small),
-            _DifficultyBadge(label: topic.difficulty),
+            Chip(
+              label: Text(topic.difficulty),
+              visualDensity: VisualDensity.compact,
+            ),
             const SizedBox(width: 6),
             const Icon(Icons.chevron_right_rounded, size: 20),
           ],
@@ -362,11 +353,17 @@ class _TopicRow extends StatelessWidget {
 
 ({IconData icon, Color color}) _topicStatusPresentation(
   String status,
-  ColorScheme colorScheme,
+  ThemeData theme,
 ) {
+  final colorScheme = theme.colorScheme;
   switch (status) {
     case ProgressService.completed:
-      return (icon: Icons.check_circle_rounded, color: colorScheme.primary);
+      return (
+        icon: Icons.check_circle_rounded,
+        color:
+            theme.extension<AppSemanticColors>()?.success ??
+            AppSemanticColors.fallback.success,
+      );
     case ProgressService.inProgress:
       return (icon: Icons.play_circle_fill_rounded, color: colorScheme.primary);
     default:
@@ -374,31 +371,5 @@ class _TopicRow extends StatelessWidget {
         icon: Icons.radio_button_unchecked_rounded,
         color: colorScheme.onSurfaceVariant,
       );
-  }
-}
-
-class _DifficultyBadge extends StatelessWidget {
-  const _DifficultyBadge({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.primary;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(99),
-      ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: color,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
   }
 }
