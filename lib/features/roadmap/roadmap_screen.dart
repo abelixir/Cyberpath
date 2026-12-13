@@ -211,27 +211,22 @@ class _StageCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.small),
-              Row(
+              Wrap(
+                spacing: AppSpacing.small,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Expanded(
-                    child: Row(
-                      children: [
-                        Text(
-                          '$completedTopics/$totalTopics topics',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                        if (isRecommended) ...[
-                          const SizedBox(width: AppSpacing.small),
-                          _StatusBadge(
-                            label: 'Recommended start',
-                            color: colorScheme.primary,
-                          ),
-                        ],
-                      ],
+                  Text(
+                    '$completedTopics/$totalTopics topics',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
                     ),
                   ),
+                  if (isRecommended)
+                    _StatusBadge(
+                      label: 'Recommended start',
+                      color: colorScheme.primary,
+                    ),
                   _StatusBadge(label: stageStatus, color: stageColor),
                 ],
               ),
