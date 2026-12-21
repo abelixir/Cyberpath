@@ -183,16 +183,12 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          tooltip: 'Open navigation menu',
-          onPressed: widget.onMenuPressed,
-          icon: const Icon(Icons.more_vert),
-        ),
+        leading: AppMenuButton(onPressed: widget.onMenuPressed),
         title: const Text('Schedule'),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _isLoading || _loadError != null ? null : _createSession,
-        icon: const Icon(Icons.add_rounded),
+        icon: const Icon(Icons.add_outlined),
         label: const Text('Add Study Session'),
       ),
       body: _isLoading
@@ -208,7 +204,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                     const SizedBox(height: AppSpacing.medium),
                     OutlinedButton.icon(
                       onPressed: () => _loadSessions(showLoading: true),
-                      icon: const Icon(Icons.refresh_rounded),
+                      icon: const Icon(Icons.refresh_outlined),
                       label: const Text('Try again'),
                     ),
                   ],
@@ -238,7 +234,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
           title: 'Upcoming sessions',
           sessions: upcoming,
           emptyMessage:
-              'No upcoming sessions. Add one to plan your next study block.',
+              'No sessions yet; plan your next study block whenever you are ready.',
           onToggleCompleted: _toggleCompleted,
           onDelete: _deleteSession,
           onEdit: _editSession,
@@ -247,7 +243,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         _SessionSection(
           title: 'Past & completed',
           sessions: pastOrCompleted,
-          emptyMessage: 'Past and completed sessions will appear here.',
+          emptyMessage: 'No past or completed sessions yet.',
           onToggleCompleted: _toggleCompleted,
           onDelete: _deleteSession,
           onEdit: _editSession,
@@ -271,7 +267,7 @@ class _ScheduleHeader extends StatelessWidget {
         child: Row(
           children: [
             const AppListIcon(
-              icon: Icons.calendar_month_rounded,
+              icon: Icons.calendar_month_outlined,
               size: 48,
               iconSize: 24,
             ),
@@ -326,7 +322,6 @@ class _SessionSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -334,14 +329,9 @@ class _SessionSection extends StatelessWidget {
         const SizedBox(height: AppSpacing.medium),
         if (sessions.isEmpty)
           Card(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.medium),
-              child: Text(
-                emptyMessage,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
+            child: EmptyState(
+              icon: Icons.event_note_outlined,
+              message: emptyMessage,
             ),
           )
         else
@@ -420,12 +410,12 @@ class _SessionCard extends StatelessWidget {
                   label: _formatDate(session.date),
                 ),
                 _SessionDetail(
-                  icon: Icons.schedule_rounded,
+                  icon: Icons.schedule_outlined,
                   label:
                       '${_formatTime(context, session.startTime)} – ${_formatTime(context, session.endTime)}',
                 ),
                 _SessionDetail(
-                  icon: Icons.timelapse_rounded,
+                  icon: Icons.timelapse_outlined,
                   label: '${session.durationMinutes} min',
                 ),
                 if (topicTitle != null)
@@ -445,31 +435,35 @@ class _SessionCard extends StatelessWidget {
               ),
             ],
             const SizedBox(height: AppSpacing.small),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+            Wrap(
+              alignment: WrapAlignment.start,
+              spacing: AppSpacing.xsmall,
+              runSpacing: AppSpacing.xsmall,
               children: [
                 TextButton.icon(
                   onPressed: onToggleCompleted,
                   icon: Icon(
                     session.isCompleted
-                        ? Icons.undo_rounded
-                        : Icons.check_rounded,
-                    size: 18,
+                        ? Icons.undo_outlined
+                        : Icons.check_circle_outline,
+                    size: 20,
                   ),
                   label: Text(
                     session.isCompleted ? 'Mark incomplete' : 'Mark complete',
                   ),
                 ),
-                IconButton(
-                  tooltip: 'Edit session',
+                AppIconButton(
+                  label: 'Edit session',
                   onPressed: onEdit,
-                  icon: const Icon(Icons.edit_outlined),
+                  icon: Icons.edit_outlined,
+                  size: 20,
                 ),
-                IconButton(
-                  tooltip: 'Delete session',
+                AppIconButton(
+                  label: 'Delete session',
                   onPressed: onDelete,
-                  icon: const Icon(Icons.delete_outline_rounded),
+                  icon: Icons.delete_outline,
                   color: colorScheme.onSurfaceVariant,
+                  size: 20,
                 ),
               ],
             ),
@@ -492,8 +486,8 @@ class _SessionDetail extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 15, color: color),
-        const SizedBox(width: 6),
+        Icon(icon, size: 20, color: color),
+        const SizedBox(width: AppSpacing.xsmall),
         Text(
           label,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(color: color),
@@ -645,7 +639,7 @@ class _CreateSessionDialogState extends State<_CreateSessionDialog> {
               const SizedBox(height: AppSpacing.small),
               OutlinedButton.icon(
                 onPressed: _pickStartTime,
-                icon: const Icon(Icons.schedule_rounded),
+                icon: const Icon(Icons.schedule_outlined),
                 label: Text(
                   _formatTime(context, _dateWithTime(_date, _startTime)),
                 ),

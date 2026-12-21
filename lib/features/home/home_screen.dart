@@ -117,11 +117,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final progress = _progress;
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          tooltip: 'Open navigation menu',
-          onPressed: widget.onMenuPressed,
-          icon: const Icon(Icons.more_vert),
-        ),
+        leading: AppMenuButton(onPressed: widget.onMenuPressed),
         title: const Text('CyberPath'),
       ),
       body: _error != null
@@ -232,29 +228,31 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.medium),
-                    Row(
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Expanded(
-                          child: Wrap(
-                            spacing: AppSpacing.small,
-                            runSpacing: AppSpacing.xsmall,
-                            children: [
-                              StatusChip(status: _statusFor(_nextStatus)),
-                              Chip(
-                                label: Text(topic.difficulty),
-                                visualDensity: VisualDensity.compact,
-                              ),
-                            ],
-                          ),
+                        Wrap(
+                          spacing: AppSpacing.small,
+                          runSpacing: AppSpacing.xsmall,
+                          children: [
+                            StatusChip(status: _statusFor(_nextStatus)),
+                            Chip(
+                              label: Text(topic.difficulty),
+                              visualDensity: VisualDensity.compact,
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: AppSpacing.small),
-                        FilledButton.icon(
-                          onPressed: _openNextTopic,
-                          icon: const Icon(Icons.arrow_forward_rounded),
-                          label: Text(
-                            _nextStatus == ProgressService.inProgress
-                                ? 'Continue'
-                                : 'Start',
+                        const SizedBox(height: AppSpacing.small),
+                        Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: FilledButton.icon(
+                            onPressed: _openNextTopic,
+                            icon: const Icon(Icons.arrow_forward_outlined),
+                            label: Text(
+                              _nextStatus == ProgressService.inProgress
+                                  ? 'Continue'
+                                  : 'Start',
+                            ),
                           ),
                         ),
                       ],
@@ -273,12 +271,12 @@ class _HomeScreenState extends State<HomeScreen> {
               for (final stat in [
                 (Icons.schedule_outlined, _studyTime, 'Study time'),
                 (
-                  Icons.check_circle_outline_rounded,
+                  Icons.check_circle,
                   '${progress.completedTopics}',
                   'Completed',
                 ),
                 (
-                  Icons.play_circle_outline_rounded,
+                  Icons.timelapse_outlined,
                   '${progress.inProgressTopics}',
                   'In progress',
                 ),
@@ -299,7 +297,7 @@ class _HomeScreenState extends State<HomeScreen> {
           Card(
             child: ListTile(
               leading: const AppListIcon(
-                icon: Icons.lightbulb_outline_rounded,
+                icon: Icons.lightbulb_outline,
                 size: 40,
               ),
               title: const Text("Today's recommendation"),

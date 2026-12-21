@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/services/user_prefs.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/app_spacing.dart';
+import '../../shared/widgets/app_ui_components.dart';
 import '../../shared/widgets/main_navigation_shell.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -34,17 +35,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _Option(
       'SOC Analyst / Blue Team',
       'Build defensive skills for monitoring, investigating, and responding to security incidents.',
-      Icons.radar_rounded,
+      Icons.radar_outlined,
     ),
     _Option(
       'Web Application Security',
       'Explore common web risks and learn how to assess and protect web applications.',
-      Icons.language_rounded,
+      Icons.language_outlined,
     ),
     _Option(
       'Linux and System Administration',
       'Develop Linux command-line and system management skills used in cybersecurity work.',
-      Icons.terminal_rounded,
+      Icons.terminal_outlined,
     ),
   ];
 
@@ -57,12 +58,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _Option(
       'Some Knowledge',
       'I know a little and want to build a stronger foundation.',
-      Icons.auto_graph_rounded,
+      Icons.insights_outlined,
     ),
     _Option(
       'Intermediate',
       'I have some experience and want to strengthen my skills.',
-      Icons.trending_up_rounded,
+      Icons.show_chart_outlined,
     ),
   ];
 
@@ -136,9 +137,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       appBar: isWelcome
           ? null
           : AppBar(
-              leading: IconButton(
+              leading: AppIconButton(
+                label: 'Back',
                 onPressed: () => setState(() => _currentStep--),
-                icon: const Icon(Icons.arrow_back_rounded),
+                icon: Icons.arrow_back_outlined,
               ),
               title: const Text('Get started'),
             ),
@@ -199,11 +201,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       case 0:
         return Column(
           children: [
-            const SizedBox(height: 56),
-            Icon(
-              Icons.shield_moon_outlined,
-              size: 72,
-              color: theme.colorScheme.primary,
+            const SizedBox(height: AppSpacing.large),
+            Image.asset(
+              'assets/brand/logo_mark.png',
+              width: 72,
+              semanticLabel: 'CyberPath shield and route logo',
             ),
             const SizedBox(height: AppSpacing.large),
             Text('CyberPath', style: theme.textTheme.displaySmall),
@@ -239,7 +241,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 decoration: const InputDecoration(
                   labelText: 'Your name',
                   hintText: 'e.g. Alex',
-                  prefixIcon: Icon(Icons.person_outline_rounded),
+                  prefixIcon: Icon(Icons.person_outline),
                   border: OutlineInputBorder(),
                 ),
                 validator: (value) => value == null || value.trim().isEmpty
@@ -292,7 +294,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return Card(
       margin: const EdgeInsets.only(bottom: AppSpacing.small),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         side: BorderSide(
           color: selected ? colorScheme.primary : Colors.transparent,
           width: 1.5,
@@ -301,11 +303,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       child: ListTile(
         onTap: onTap,
         contentPadding: const EdgeInsets.all(AppSpacing.medium),
-        leading: Icon(option.icon),
+        leading: Icon(option.icon, size: 20),
         title: Text(option.title),
         subtitle: Text(option.description),
         trailing: selected
-            ? Icon(Icons.check_circle_rounded, color: colorScheme.primary)
+            ? Icon(Icons.check_circle, color: colorScheme.primary, size: 20)
             : null,
       ),
     );

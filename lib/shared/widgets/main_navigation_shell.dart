@@ -109,7 +109,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
       (label: 'Roadmap', icon: Icons.route_outlined),
       (label: 'Schedule', icon: Icons.calendar_month_outlined),
       (label: 'Progress', icon: Icons.insights_outlined),
-      (label: 'Profile', icon: Icons.person_outline_rounded),
+      (label: 'Profile', icon: Icons.person_outline),
       (label: 'Settings', icon: Icons.settings_outlined),
     ];
 

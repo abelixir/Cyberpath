@@ -5,6 +5,78 @@ import '../../core/utils/app_spacing.dart';
 
 enum AppStatus { notStarted, inProgress, completed }
 
+class AppIconButton extends StatelessWidget {
+  const AppIconButton({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.onPressed,
+    this.color,
+    this.size = 24,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback? onPressed;
+  final Color? color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: label,
+    button: true,
+    child: IconButton(
+      tooltip: label,
+      onPressed: onPressed,
+      color: color,
+      icon: Icon(icon, size: size),
+    ),
+  );
+}
+
+class AppMenuButton extends StatelessWidget {
+  const AppMenuButton({super.key, required this.onPressed});
+
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => AppIconButton(
+    label: 'Open navigation menu',
+    icon: Icons.menu_outlined,
+    onPressed: onPressed,
+  );
+}
+
+class EmptyState extends StatelessWidget {
+  const EmptyState({super.key, required this.icon, required this.message});
+
+  final IconData icon;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(AppSpacing.medium),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          icon,
+          size: 24,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+        const SizedBox(height: AppSpacing.small),
+        Text(
+          message,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 class SectionHeader extends StatelessWidget {
   const SectionHeader({super.key, required this.title, this.trailing});
 
@@ -41,37 +113,39 @@ class StatusChip extends StatelessWidget {
     final (statusLabel, icon, color) = switch (status) {
       AppStatus.notStarted => (
         'Not started',
-        Icons.radio_button_unchecked_rounded,
+        Icons.circle_outlined,
         colors.onSurfaceVariant,
       ),
       AppStatus.inProgress => (
         'In progress',
-        Icons.play_circle_outline_rounded,
+        Icons.timelapse_outlined,
         colors.primary,
       ),
       AppStatus.completed => (
         'Completed',
-        Icons.check_circle_outline_rounded,
+        Icons.check_circle,
         semanticColors.success,
       ),
     };
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: color),
+          Icon(icon, size: 20, color: color),
           const SizedBox(width: AppSpacing.xsmall),
-          Text(
-            label ?? statusLabel,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w600,
+          Flexible(
+            child: Text(
+              label ?? statusLabel,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: color,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
@@ -171,7 +245,7 @@ class StatCard extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AppListIcon(icon: icon, size: 34, iconSize: 18),
+            AppListIcon(icon: icon, size: 36, iconSize: 20),
             const SizedBox(height: AppSpacing.small),
             Text(
               value,
@@ -212,14 +286,12 @@ class AppListIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
-    return Container(
+    return SizedBox(
       width: size,
       height: size,
-      decoration: BoxDecoration(
-        color: primary.withValues(alpha: 0.12),
-        shape: BoxShape.circle,
+      child: Center(
+        child: Icon(icon, size: iconSize, color: primary),
       ),
-      child: Icon(icon, size: iconSize, color: primary),
     );
   }
 }

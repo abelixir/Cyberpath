@@ -213,11 +213,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          tooltip: 'Open navigation menu',
-          onPressed: widget.onMenuPressed,
-          icon: const Icon(Icons.more_vert),
-        ),
+        leading: AppMenuButton(onPressed: widget.onMenuPressed),
         title: const Text('Profile'),
       ),
       body: _isLoading
@@ -258,10 +254,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             title: Text(_name, style: heading),
             subtitle: Text(_level, style: muted),
-            trailing: IconButton(
-              tooltip: 'Edit name',
+            trailing: AppIconButton(
+              label: 'Edit name',
               onPressed: _editName,
-              icon: const Icon(Icons.edit_outlined),
+              icon: Icons.edit_outlined,
+              size: 20,
             ),
           ),
         ),
@@ -300,12 +297,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               for (final stat in [
                 (
-                  Icons.check_circle_outline_rounded,
+                  Icons.check_circle,
                   '${progress.completedTopics}',
                   'Completed topics',
                 ),
                 (
-                  Icons.play_circle_outline_rounded,
+                  Icons.timelapse_outlined,
                   '${progress.inProgressTopics}',
                   'In-progress topics',
                 ),
@@ -339,9 +336,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               ListTile(
                 leading: const AppListIcon(
-                  icon: Icons.person_outline_rounded,
+                  icon: Icons.person_outline,
                   size: 36,
-                  iconSize: 18,
+                  iconSize: 20,
                 ),
                 title: const Text('Edit Profile'),
                 subtitle: Text('Update your display name', style: muted),
@@ -349,9 +346,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               ListTile(
                 leading: const AppListIcon(
-                  icon: Icons.tune_rounded,
+                  icon: Icons.tune_outlined,
                   size: 36,
-                  iconSize: 18,
+                  iconSize: 20,
                 ),
                 title: const Text('Learning Preferences'),
                 subtitle: Text('Change career path and level', style: muted),
@@ -359,8 +356,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               ListTile(
                 leading: Icon(
-                  Icons.restart_alt_rounded,
+                  Icons.restart_alt_outlined,
                   color: theme.colorScheme.error,
+                  size: 20,
                 ),
                 title: Text(
                   'Reset Progress',

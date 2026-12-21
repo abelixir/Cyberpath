@@ -93,11 +93,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          tooltip: 'Open navigation menu',
-          onPressed: widget.onMenuPressed,
-          icon: const Icon(Icons.more_vert),
-        ),
+        leading: AppMenuButton(onPressed: widget.onMenuPressed),
         title: const Text('Settings'),
       ),
       body: _isLoading
@@ -198,12 +194,17 @@ class _ThemeSwatch extends StatelessWidget {
     return Container(
       width: 40,
       height: 40,
+      alignment: Alignment.center,
       decoration: BoxDecoration(
         color: background,
-        shape: BoxShape.circle,
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
-      child: Icon(Icons.circle, size: 15, color: accent),
+      child: Container(
+        width: 12,
+        height: 12,
+        decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
+      ),
     );
   }
 }

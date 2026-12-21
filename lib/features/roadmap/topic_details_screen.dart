@@ -115,7 +115,7 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
 
   Widget _row(IconData icon, String text) => ListTile(
     dense: true,
-    leading: AppListIcon(icon: icon, size: 34, iconSize: 18),
+    leading: AppListIcon(icon: icon, size: 36, iconSize: 20),
     title: Text(text),
   );
 
@@ -191,7 +191,7 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
                   ..._section('Prerequisites', [
                     for (final id in topic.prerequisites)
                       _row(
-                        Icons.check_circle_outline_rounded,
+                        Icons.check_circle_outline,
                         topicTitleForId(id) ?? id,
                       ),
                   ]),
@@ -202,11 +202,14 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
                         leading: AppListIcon(
                           icon: _resourceIcon(resource.type),
                           size: 36,
-                          iconSize: 18,
+                          iconSize: 20,
                         ),
                         title: Text(resource.title),
                         subtitle: Text(resource.type),
-                        trailing: const Icon(Icons.chevron_right_rounded),
+                        trailing: const Icon(
+                          Icons.chevron_right_outlined,
+                          size: 20,
+                        ),
                         onTap: () => _openLink(resource.url),
                       ),
                   ]),
@@ -219,6 +222,12 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        if (_notesController.text.trim().isEmpty)
+                          const EmptyState(
+                            icon: Icons.notes_outlined,
+                            message:
+                                'No notes yet; jot down what you want to remember.',
+                          ),
                         TextField(
                           controller: _notesController,
                           minLines: 4,
@@ -299,6 +308,6 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
       return Icons.menu_book_outlined;
     }
     if (normalizedType.contains('course')) return Icons.school_outlined;
-    return Icons.link_rounded;
+    return Icons.link_outlined;
   }
 }

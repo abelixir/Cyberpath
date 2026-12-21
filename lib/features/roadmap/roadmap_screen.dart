@@ -75,11 +75,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          tooltip: 'Open navigation menu',
-          onPressed: widget.onMenuPressed,
-          icon: const Icon(Icons.more_vert),
-        ),
+        leading: AppMenuButton(onPressed: widget.onMenuPressed),
         title: const Text('Roadmap'),
       ),
       body: _isLoading
@@ -197,9 +193,9 @@ class _StageCard extends StatelessWidget {
           AppSpacing.medium,
         ),
         collapsedShape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         leading: _StageNumber(number: number, isFirst: isFirst),
         title: Text(
           stage.title,
@@ -208,7 +204,7 @@ class _StageCard extends StatelessWidget {
           ),
         ),
         subtitle: Padding(
-          padding: const EdgeInsets.only(top: 6),
+          padding: const EdgeInsets.only(top: AppSpacing.xsmall),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -221,7 +217,7 @@ class _StageCard extends StatelessWidget {
               const SizedBox(height: AppSpacing.small),
               Wrap(
                 spacing: AppSpacing.small,
-                runSpacing: 6,
+                runSpacing: AppSpacing.xsmall,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
@@ -234,7 +230,7 @@ class _StageCard extends StatelessWidget {
                     Chip(
                       avatar: Icon(
                         Icons.auto_awesome_outlined,
-                        size: 14,
+                        size: 20,
                         color: colorScheme.primary,
                       ),
                       label: const Text('Recommended start'),
@@ -320,12 +316,12 @@ class _TopicRow extends StatelessWidget {
       borderRadius: BorderRadius.circular(10),
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.small),
         child: Row(
           children: [
             Icon(
               statusPresentation.icon,
-              size: 18,
+              size: 20,
               color: statusPresentation.color,
             ),
             const SizedBox(width: AppSpacing.small),
@@ -342,8 +338,8 @@ class _TopicRow extends StatelessWidget {
               label: Text(topic.difficulty),
               visualDensity: VisualDensity.compact,
             ),
-            const SizedBox(width: 6),
-            const Icon(Icons.chevron_right_rounded, size: 20),
+            const SizedBox(width: AppSpacing.xsmall),
+            const Icon(Icons.chevron_right_outlined, size: 20),
           ],
         ),
       ),
@@ -359,17 +355,14 @@ class _TopicRow extends StatelessWidget {
   switch (status) {
     case ProgressService.completed:
       return (
-        icon: Icons.check_circle_rounded,
+        icon: Icons.check_circle,
         color:
             theme.extension<AppSemanticColors>()?.success ??
             AppSemanticColors.fallback.success,
       );
     case ProgressService.inProgress:
-      return (icon: Icons.play_circle_fill_rounded, color: colorScheme.primary);
+      return (icon: Icons.timelapse_outlined, color: colorScheme.primary);
     default:
-      return (
-        icon: Icons.radio_button_unchecked_rounded,
-        color: colorScheme.onSurfaceVariant,
-      );
+      return (icon: Icons.circle_outlined, color: colorScheme.onSurfaceVariant);
   }
 }

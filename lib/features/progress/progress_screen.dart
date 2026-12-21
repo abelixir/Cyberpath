@@ -56,11 +56,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          tooltip: 'Open navigation menu',
-          onPressed: widget.onMenuPressed,
-          icon: const Icon(Icons.more_vert),
-        ),
+        leading: AppMenuButton(onPressed: widget.onMenuPressed),
         title: const Text('Progress'),
       ),
       body: _isLoading
@@ -77,6 +73,16 @@ class _ProgressScreenState extends State<ProgressScreen> {
   }
 
   Widget _buildProgressContent(ThemeData theme, RoadmapProgress progress) {
+    if (progress.completedTopics == 0 && progress.inProgressTopics == 0) {
+      return const Center(
+        child: EmptyState(
+          icon: Icons.insights_outlined,
+          message:
+              'No progress yet; start a roadmap topic to track what you learn.',
+        ),
+      );
+    }
+
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.medium),
       children: [
@@ -142,7 +148,7 @@ class _ProgressStatsRow extends StatelessWidget {
       children: [
         Expanded(
           child: StatCard(
-            icon: Icons.check_circle_outline_rounded,
+            icon: Icons.check_circle,
             value: '${progress.completedTopics}',
             label: 'Completed',
           ),
@@ -150,7 +156,7 @@ class _ProgressStatsRow extends StatelessWidget {
         const SizedBox(width: AppSpacing.small),
         Expanded(
           child: StatCard(
-            icon: Icons.play_circle_outline_rounded,
+            icon: Icons.timelapse_outlined,
             value: '${progress.inProgressTopics}',
             label: 'In progress',
           ),
@@ -158,7 +164,7 @@ class _ProgressStatsRow extends StatelessWidget {
         const SizedBox(width: AppSpacing.small),
         Expanded(
           child: StatCard(
-            icon: Icons.radio_button_unchecked_rounded,
+            icon: Icons.circle_outlined,
             value: '${progress.remainingTopics}',
             label: 'Remaining',
           ),

@@ -22,7 +22,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('No upcoming sessions. Add one to plan your next study block.'),
+      find.text(
+        'No sessions yet; plan your next study block whenever you are ready.',
+      ),
       findsOneWidget,
     );
     await tester.tap(find.text('Add Study Session'));
@@ -37,7 +39,8 @@ void main() {
 
     expect(find.text('Review network fundamentals'), findsOneWidget);
     await dismissSnackBar();
-    final editButton = find.byTooltip('Edit session');
+    final editButton = find.widgetWithIcon(IconButton, Icons.edit_outlined);
+    expect(tester.widget<IconButton>(editButton).onPressed, isNotNull);
     await tester.ensureVisible(editButton);
     await tester.tap(editButton);
     await tester.pumpAndSettle();
@@ -69,7 +72,7 @@ void main() {
     await tester.pumpAndSettle();
     await dismissSnackBar();
 
-    final deleteButton = find.byTooltip('Delete session');
+    final deleteButton = find.widgetWithIcon(IconButton, Icons.delete_outline);
     await tester.ensureVisible(deleteButton);
     await tester.tap(deleteButton);
     await tester.pumpAndSettle();

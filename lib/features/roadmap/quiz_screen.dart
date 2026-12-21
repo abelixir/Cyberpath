@@ -63,9 +63,7 @@ class _QuizScreenState extends State<QuizScreen> {
                 child: Row(
                   children: [
                     AppListIcon(
-                      icon: passed
-                          ? Icons.check_circle_outline_rounded
-                          : Icons.replay_rounded,
+                      icon: passed ? Icons.check_circle : Icons.replay_outlined,
                     ),
                     const SizedBox(width: AppSpacing.medium),
                     Expanded(
@@ -124,8 +122,9 @@ class _QuizScreenState extends State<QuizScreen> {
                       ListTile(
                         leading: Icon(
                           _answers[i] == _questions[i].options.first
-                              ? Icons.check_circle_outline_rounded
-                              : Icons.info_outline_rounded,
+                              ? Icons.check_circle
+                              : Icons.info_outline,
+                          size: 20,
                           color: _answers[i] == _questions[i].options.first
                               ? semanticColors.success
                               : theme.colorScheme.error,
@@ -181,13 +180,13 @@ class _QuizScreenState extends State<QuizScreen> {
         : colors.outlineVariant;
     final icon = score == null
         ? isSelected
-              ? Icons.radio_button_checked_rounded
-              : Icons.radio_button_unchecked_rounded
+              ? Icons.radio_button_checked
+              : Icons.circle_outlined
         : isCorrect
-        ? Icons.check_circle_outline_rounded
+        ? Icons.check_circle
         : isSelected
         ? Icons.cancel_outlined
-        : Icons.radio_button_unchecked_rounded;
+        : Icons.circle_outlined;
 
     return Card(
       margin: const EdgeInsets.symmetric(
@@ -214,7 +213,7 @@ class _QuizScreenState extends State<QuizScreen> {
             ? () => setState(() => _answers[questionIndex] = option)
             : null,
         child: ListTile(
-          leading: Icon(icon, color: feedbackColor),
+          leading: Icon(icon, color: feedbackColor, size: 20),
           title: Text(option),
         ),
       ),

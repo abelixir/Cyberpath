@@ -44,7 +44,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Home').last);
     await tester.pumpAndSettle();
-    expect(find.text('Continue Learning'), findsOneWidget);
+    expect(find.text('Continue learning'), findsOneWidget);
   });
 
   testWidgets('reselecting a page reloads its data', (tester) async {
@@ -78,7 +78,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byType(Drawer), findsNothing);
-    expect(find.text('Continue Learning'), findsOneWidget);
+    expect(find.text('Continue learning'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Open navigation menu').first);
     await tester.pumpAndSettle();
@@ -88,6 +88,6 @@ void main() {
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('Continue Learning'), findsOneWidget);
+    expect(find.text('Continue learning'), findsOneWidget);
   });
 }

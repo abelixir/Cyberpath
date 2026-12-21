@@ -135,20 +135,22 @@ class NotificationService {
     return succeeded;
   }
 
-  static Future<bool> _initializePlugin() =>
-      _initialization ??= _runSafely('initialize notifications', () async {
-        final initialized = await _plugin.initialize(
-          const InitializationSettings(
-            android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-            iOS: DarwinInitializationSettings(
-              requestAlertPermission: false,
-              requestBadgePermission: false,
-              requestSoundPermission: false,
-            ),
+  static Future<bool> _initializePlugin() => _initialization ??= _runSafely(
+    'initialize notifications',
+    () async {
+      final initialized = await _plugin.initialize(
+        const InitializationSettings(
+          android: AndroidInitializationSettings('@drawable/ic_stat_cyberpath'),
+          iOS: DarwinInitializationSettings(
+            requestAlertPermission: false,
+            requestBadgePermission: false,
+            requestSoundPermission: false,
           ),
-        );
-        return initialized ?? true;
-      });
+        ),
+      );
+      return initialized ?? true;
+    },
+  );
 
   static Future<bool> _initializeTimeZone() =>
       _timezoneInitialization ??= _runSafely('load device time zone', () async {
