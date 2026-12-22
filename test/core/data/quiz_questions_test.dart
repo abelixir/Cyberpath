@@ -52,6 +52,11 @@ void main() {
           isNotEmpty,
           reason: 'Quiz ${entry.key}: ${question.question}',
         );
+        expect(
+          question.options,
+          contains(question.correctAnswer),
+          reason: 'Quiz ${entry.key}: invalid correct answer',
+        );
       }
     }
   });
@@ -154,9 +159,9 @@ void main() {
     for (final quizMap in quizMaps) {
       for (final entry in quizMap.entries) {
         for (final question in entry.value) {
-          final correctLength = question.options.first.length;
+          final correctLength = question.correctAnswer.length;
           final longestWrongLength = question.options
-              .skip(1)
+              .where((option) => option != question.correctAnswer)
               .map((option) => option.length)
               .reduce((a, b) => a > b ? a : b);
           expect(

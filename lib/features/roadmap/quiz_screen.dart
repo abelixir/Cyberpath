@@ -26,7 +26,7 @@ class _QuizScreenState extends State<QuizScreen> {
   Future<void> _submit() async {
     var score = 0;
     for (var i = 0; i < _questions.length; i++) {
-      if (_answers[i] == _questions[i].options.first) score++;
+      if (_answers[i] == _questions[i].correctAnswer) score++;
     }
     if (score / _questions.length >= 0.7) {
       await ProgressService.setTopicStatus(
@@ -121,16 +121,16 @@ class _QuizScreenState extends State<QuizScreen> {
                       const SizedBox(height: AppSpacing.small),
                       ListTile(
                         leading: Icon(
-                          _answers[i] == _questions[i].options.first
+                          _answers[i] == _questions[i].correctAnswer
                               ? Icons.check_circle
                               : Icons.info_outline,
                           size: 20,
-                          color: _answers[i] == _questions[i].options.first
+                          color: _answers[i] == _questions[i].correctAnswer
                               ? semanticColors.success
                               : theme.colorScheme.error,
                         ),
                         title: Text(
-                          'Answer: ${_questions[i].options.first}\n${_questions[i].explanation}',
+                          'Answer: ${_questions[i].correctAnswer}\n${_questions[i].explanation}',
                         ),
                       ),
                     ],
@@ -170,7 +170,7 @@ class _QuizScreenState extends State<QuizScreen> {
     final colors = theme.colorScheme;
     final semanticColors = AppSemanticColors.of(context);
     final isSelected = _answers[questionIndex] == option;
-    final isCorrect = option == _questions[questionIndex].options.first;
+    final isCorrect = option == _questions[questionIndex].correctAnswer;
     final feedbackColor = score == null
         ? colors.primary
         : isCorrect
