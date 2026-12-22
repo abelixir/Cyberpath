@@ -88,6 +88,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.text('Topic details'), findsOneWidget);
+    expect(find.text('Status Test Topic'), findsOneWidget);
+    expect(find.text('Not Started'), findsOneWidget);
     expect(find.text('Mark as In Progress'), findsOneWidget);
     expect(find.text('Mark as Completed'), findsOneWidget);
 

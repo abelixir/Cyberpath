@@ -105,7 +105,6 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
                 ),
                 const SizedBox(height: AppSpacing.large),
 
-                // Stages
                 for (var i = 0; i < roadmap.stages.length; i++) ...[
                   _StageCard(
                     number: i + 1,
@@ -121,7 +120,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
                     onTopicTap: _openTopic,
                   ),
                   if (i != roadmap.stages.length - 1)
-                    const SizedBox(height: AppSpacing.small),
+                    const SizedBox(height: AppSpacing.medium),
                 ],
                 const SizedBox(height: AppSpacing.medium),
               ],
@@ -185,7 +184,10 @@ class _StageCard extends StatelessWidget {
     return Card(
       child: ExpansionTile(
         initiallyExpanded: initiallyExpanded,
-        tilePadding: const EdgeInsets.symmetric(horizontal: AppSpacing.medium),
+        tilePadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.medium,
+          vertical: AppSpacing.small,
+        ),
         childrenPadding: const EdgeInsets.fromLTRB(
           AppSpacing.medium,
           0,
@@ -196,11 +198,11 @@ class _StageCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        leading: _StageNumber(number: number, isFirst: isFirst),
+        leading: _StageNumber(number: number, color: stageColor),
         title: Text(
           stage.title,
-          style: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w600,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
           ),
         ),
         subtitle: Padding(
@@ -252,12 +254,17 @@ class _StageCard extends StatelessWidget {
         ),
         children: [
           const Divider(height: AppSpacing.medium),
-          for (final topic in stage.topics)
+          for (var index = 0; index < stage.topics.length; index++) ...[
             _TopicRow(
-              topic: topic,
-              status: statuses[topic.id] ?? ProgressService.notStarted,
-              onTap: () => onTopicTap(topic),
+              topic: stage.topics[index],
+              status:
+                  statuses[stage.topics[index].id] ??
+                  ProgressService.notStarted,
+              onTap: () => onTopicTap(stage.topics[index]),
             ),
+            if (index != stage.topics.length - 1)
+              const Divider(height: 1, indent: 28),
+          ],
         ],
       ),
     );
@@ -265,17 +272,13 @@ class _StageCard extends StatelessWidget {
 }
 
 class _StageNumber extends StatelessWidget {
-  const _StageNumber({required this.number, required this.isFirst});
+  const _StageNumber({required this.number, required this.color});
 
   final int number;
-  final bool isFirst;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    final color = isFirst
-        ? Theme.of(context).colorScheme.primary
-        : Theme.of(context).colorScheme.onSurfaceVariant;
-
     return Container(
       width: 36,
       height: 36,
@@ -308,38 +311,54 @@ class _TopicRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final statusPresentation = _topicStatusPresentation(
-      status,
-      Theme.of(context),
-    );
+    final appStatus = _appStatusFor(status);
+    final statusLabel = _topicStatusLabel(status);
+    final theme = Theme.of(context);
     return InkWell(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(12),
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.small),
+        padding: const EdgeInsets.symmetric(
+          vertical: AppSpacing.medium,
+          horizontal: AppSpacing.small,
+        ),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Icon(
-              statusPresentation.icon,
-              size: 20,
-              color: statusPresentation.color,
-            ),
-            const SizedBox(width: AppSpacing.small),
             Expanded(
-              child: Text(
-                topic.title,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    topic.title,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xsmall),
+                  Wrap(
+                    spacing: AppSpacing.small,
+                    runSpacing: AppSpacing.xsmall,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      StatusChip(status: appStatus, label: statusLabel),
+                      Text(
+                        topic.difficulty,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
             const SizedBox(width: AppSpacing.small),
-            Chip(
-              label: Text(topic.difficulty),
-              visualDensity: VisualDensity.compact,
+            Icon(
+              Icons.chevron_right_outlined,
+              size: 20,
+              color: theme.colorScheme.onSurfaceVariant,
             ),
-            const SizedBox(width: AppSpacing.xsmall),
-            const Icon(Icons.chevron_right_outlined, size: 20),
           ],
         ),
       ),
@@ -347,22 +366,14 @@ class _TopicRow extends StatelessWidget {
   }
 }
 
-({IconData icon, Color color}) _topicStatusPresentation(
-  String status,
-  ThemeData theme,
-) {
-  final colorScheme = theme.colorScheme;
-  switch (status) {
-    case ProgressService.completed:
-      return (
-        icon: Icons.check_circle,
-        color:
-            theme.extension<AppSemanticColors>()?.success ??
-            AppSemanticColors.fallback.success,
-      );
-    case ProgressService.inProgress:
-      return (icon: Icons.timelapse_outlined, color: colorScheme.primary);
-    default:
-      return (icon: Icons.circle_outlined, color: colorScheme.onSurfaceVariant);
-  }
-}
+AppStatus _appStatusFor(String status) => switch (status) {
+  ProgressService.completed => AppStatus.completed,
+  ProgressService.inProgress => AppStatus.inProgress,
+  _ => AppStatus.notStarted,
+};
+
+String _topicStatusLabel(String status) => switch (status) {
+  ProgressService.completed => 'Completed',
+  ProgressService.inProgress => 'In Progress',
+  _ => 'Not Started',
+};

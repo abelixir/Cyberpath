@@ -106,11 +106,39 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
     if (!opened && mounted) _showMessage('Unable to open the link.');
   }
 
-  List<Widget> _section(String title, List<Widget> children) => [
+  List<Widget> _section(String title, IconData icon, List<Widget> children) => [
     const SizedBox(height: AppSpacing.large),
-    SectionHeader(title: title),
-    const SizedBox(height: AppSpacing.small),
-    Card(child: Column(children: children)),
+    Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.medium,
+              AppSpacing.medium,
+              AppSpacing.medium,
+              AppSpacing.small,
+            ),
+            child: Row(
+              children: [
+                AppListIcon(icon: icon, size: 36, iconSize: 20),
+                const SizedBox(width: AppSpacing.small),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Divider(height: 1),
+          ...children,
+        ],
+      ),
+    ),
   ];
 
   Widget _row(IconData icon, String text) => ListTile(
@@ -122,6 +150,7 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final isInProgress = _status == ProgressService.inProgress;
     final isCompleted = _status == ProgressService.completed;
     final canAct = !_isLoading && !_isSaving;
@@ -146,31 +175,86 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
         : AppStatus.notStarted;
 
     return Scaffold(
-      appBar: AppBar(title: Text(topic.title)),
+      appBar: AppBar(title: const Text('Topic details')),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
-              padding: const EdgeInsets.all(AppSpacing.medium),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.medium,
+                AppSpacing.medium,
+                AppSpacing.medium,
+                AppSpacing.large,
+              ),
               children: [
-                Text(
-                  topic.title,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
+                Card(
+                  color: colors.primaryContainer,
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.large),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 48,
+                              height: 48,
+                              decoration: BoxDecoration(
+                                color: colors.primary,
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Icon(
+                                Icons.menu_book_outlined,
+                                color: colors.onPrimary,
+                                size: 24,
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.medium),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'TOPIC OVERVIEW',
+                                    style: theme.textTheme.labelMedium
+                                        ?.copyWith(
+                                          color: colors.onPrimaryContainer
+                                              .withValues(alpha: 0.76),
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 0.8,
+                                        ),
+                                  ),
+                                  const SizedBox(height: AppSpacing.xsmall),
+                                  Text(
+                                    topic.title,
+                                    style: theme.textTheme.headlineSmall
+                                        ?.copyWith(
+                                          color: colors.onPrimaryContainer,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.medium),
+                        Wrap(
+                          spacing: AppSpacing.small,
+                          runSpacing: AppSpacing.xsmall,
+                          children: [
+                            StatusChip(status: appStatus, label: statusLabel),
+                            Chip(
+                              label: Text(topic.difficulty),
+                              visualDensity: VisualDensity.compact,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.small),
-                Wrap(
-                  spacing: AppSpacing.small,
-                  runSpacing: AppSpacing.small,
-                  children: [
-                    StatusChip(status: appStatus, label: statusLabel),
-                    Chip(
-                      label: Text(topic.difficulty),
-                      visualDensity: VisualDensity.compact,
-                    ),
-                  ],
-                ),
-                ..._section('About', [
+                ..._section('About', Icons.info_outline, [
                   Padding(
                     padding: const EdgeInsets.all(AppSpacing.medium),
                     child: Text(
@@ -179,16 +263,16 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
                     ),
                   ),
                 ]),
-                ..._section('Learning Objectives', [
+                ..._section('Learning Objectives', Icons.flag_outlined, [
                   for (final objective in topic.objectives)
                     _row(Icons.flag_outlined, objective),
                 ]),
-                ..._section('Practical Activities', [
+                ..._section('Practical Activities', Icons.task_alt_outlined, [
                   for (final activity in activities)
                     _row(Icons.task_alt_outlined, activity),
                 ]),
                 if (topic.prerequisites.isNotEmpty)
-                  ..._section('Prerequisites', [
+                  ..._section('Prerequisites', Icons.checklist_outlined, [
                     for (final id in topic.prerequisites)
                       _row(
                         Icons.check_circle_outline,
@@ -196,7 +280,7 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
                       ),
                   ]),
                 if (resources.isNotEmpty)
-                  ..._section('Learning Resources', [
+                  ..._section('Learning Resources', Icons.link_outlined, [
                     for (final resource in resources)
                       ListTile(
                         leading: AppListIcon(
@@ -213,21 +297,50 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
                         onTap: () => _openLink(resource.url),
                       ),
                   ]),
+                if (hasQuiz)
+                  ..._section('Quiz', Icons.quiz_outlined, [
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.medium),
+                      child: Text(
+                        'Check your understanding of this topic with a short '
+                        'quiz.',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ]),
                 const SizedBox(height: AppSpacing.large),
-                const SectionHeader(title: 'My notes'),
-                const SizedBox(height: AppSpacing.small),
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.medium),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        if (_notesController.text.trim().isEmpty)
+                        Row(
+                          children: [
+                            const AppListIcon(
+                              icon: Icons.notes_outlined,
+                              size: 36,
+                              iconSize: 20,
+                            ),
+                            const SizedBox(width: AppSpacing.small),
+                            Text(
+                              'My notes',
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (_notesController.text.trim().isEmpty) ...[
+                          const SizedBox(height: AppSpacing.small),
                           const EmptyState(
                             icon: Icons.notes_outlined,
                             message:
                                 'No notes yet; jot down what you want to remember.',
                           ),
+                        ],
                         TextField(
                           controller: _notesController,
                           minLines: 4,
@@ -259,7 +372,11 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
               ],
             ),
       bottomNavigationBar: SafeArea(
-        child: Padding(
+        child: Container(
+          decoration: BoxDecoration(
+            color: colors.surface,
+            border: Border(top: BorderSide(color: colors.outlineVariant)),
+          ),
           padding: const EdgeInsets.all(AppSpacing.medium),
           child: Row(
             children: [
@@ -289,7 +406,7 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
                       : () => _setStatus(ProgressService.completed),
                   child: Text(
                     hasQuiz
-                        ? (isCompleted ? 'Retake Quiz' : 'Take Quiz')
+                        ? (isCompleted ? 'Retake Quiz' : 'Start Quiz')
                         : (isCompleted ? 'Completed' : 'Mark as Completed'),
                   ),
                 ),

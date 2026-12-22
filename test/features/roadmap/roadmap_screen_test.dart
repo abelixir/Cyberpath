@@ -18,6 +18,8 @@ void main() {
     expect(find.text('Networking Basics'), findsOneWidget);
     expect(find.text('Introduction to Cybersecurity'), findsNothing);
     expect(find.text('1/4 topics'), findsOneWidget);
+    expect(find.text('Completed'), findsWidgets);
+    expect(find.text('Not Started'), findsWidgets);
   });
 
   testWidgets('opens the recommended stage for an intermediate user', (
@@ -29,6 +31,13 @@ void main() {
     });
 
     await tester.pumpWidget(const MaterialApp(home: RoadmapScreen()));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Phishing Investigation'),
+      400,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Recommended start'), findsOneWidget);
