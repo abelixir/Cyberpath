@@ -136,15 +136,13 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildContent(ThemeData theme, RoadmapProgress progress) {
-    final muted = theme.textTheme.bodySmall?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
+    final colors = theme.colorScheme;
     final topic = _nextTopic;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.medium,
-        AppSpacing.medium,
+        AppSpacing.large,
         AppSpacing.medium,
         AppSpacing.xlarge,
       ),
@@ -157,10 +155,50 @@ class _HomeScreenState extends State<HomeScreen> {
               fontWeight: FontWeight.w700,
             ),
           ),
-          Text('Continue your cybersecurity journey', style: muted),
+          const SizedBox(height: AppSpacing.xsmall),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.route_outlined,
+                size: 18,
+                color: colors.onSurfaceVariant,
+              ),
+              const SizedBox(width: AppSpacing.small),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _career,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                    Text(
+                      _level,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: AppSpacing.large),
-          SectionHeader(title: 'Your current path'),
-          const SizedBox(height: AppSpacing.small),
+          Card(
+            color: colors.primaryContainer,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.large),
+              child: topic == null
+                  ? _buildCompletedLearningCard(theme)
+                  : _buildContinueLearningCard(theme, topic),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.medium),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.medium),
@@ -168,179 +206,84 @@ class _HomeScreenState extends State<HomeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      const AppListIcon(
-                        icon: Icons.shield_outlined,
-                        size: 44,
-                        iconSize: 23,
-                      ),
-                      const SizedBox(width: AppSpacing.medium),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              _career,
+                              'Your progress',
                               style: theme.textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
                             const SizedBox(height: AppSpacing.xsmall),
-                            Chip(
-                              label: Text(_level),
-                              visualDensity: VisualDensity.compact,
+                            Text(
+                              '${progress.completedTopics} of '
+                              '${progress.totalTopics} topics completed',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colors.onSurfaceVariant,
+                              ),
                             ),
                           ],
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.large),
-                  ProgressCardHeader(
-                    completion: progress.completion,
-                    completedTopics: progress.completedTopics,
-                    totalTopics: progress.totalTopics,
-                    subtitle: '${progress.completedTopics} topics completed',
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.large),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.medium),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SectionHeader(title: 'Continue learning'),
-                  const SizedBox(height: AppSpacing.medium),
-                  if (topic == null)
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AppListIcon(
-                          icon: Icons.celebration_outlined,
-                          size: 44,
-                          iconSize: 24,
-                        ),
-                        const SizedBox(width: AppSpacing.medium),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Roadmap complete!',
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.xsmall),
-                              Text(
-                                'Amazing work completing every topic. '
-                                'Review your notes to keep your skills sharp.',
-                                style: muted,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    )
-                  else ...[
-                    Text(_nextStage, style: muted),
-                    if (_isRecommendedStart) ...[
+                      const SizedBox(width: AppSpacing.small),
                       Text(
-                        'Recommended start for your level',
-                        style: muted?.copyWith(
-                          color: theme.colorScheme.primary,
-                          fontWeight: FontWeight.w600,
+                        '${progress.completionPercent}%',
+                        style: theme.textTheme.headlineMedium?.copyWith(
+                          color: colors.primary,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ],
-                    Text(
-                      topic.title,
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.medium),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Wrap(
-                          spacing: AppSpacing.small,
-                          runSpacing: AppSpacing.xsmall,
-                          children: [
-                            StatusChip(status: _statusFor(_nextStatus)),
-                            Chip(
-                              label: Text(topic.difficulty),
-                              visualDensity: VisualDensity.compact,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpacing.small),
-                        Align(
-                          alignment: AlignmentDirectional.centerEnd,
-                          child: FilledButton.icon(
-                            onPressed: _openNextTopic,
-                            icon: const Icon(Icons.arrow_forward_outlined),
-                            label: Text(
-                              _nextStatus == ProgressService.inProgress
-                                  ? 'Continue'
-                                  : 'Start',
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.medium),
-          const SectionHeader(title: 'Your stats'),
-          const SizedBox(height: AppSpacing.small),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (final stat in [
-                (Icons.schedule_outlined, _studyTime, 'Study time'),
-                (
-                  Icons.check_circle,
-                  '${progress.completedTopics}',
-                  'Completed',
-                ),
-                (
-                  Icons.timelapse_outlined,
-                  '${progress.inProgressTopics}',
-                  'In progress',
-                ),
-              ])
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(right: AppSpacing.small),
-                    child: StatCard(
-                      icon: stat.$1,
-                      value: stat.$2,
-                      label: stat.$3,
+                  ),
+                  const SizedBox(height: AppSpacing.medium),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: LinearProgressIndicator(
+                      value: progress.completion.clamp(0, 1),
+                      minHeight: 8,
+                      backgroundColor: colors.surfaceContainerHighest,
+                      valueColor: AlwaysStoppedAnimation(colors.primary),
                     ),
                   ),
-                ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.medium),
-          Card(
-            child: ListTile(
-              leading: const AppListIcon(
-                icon: Icons.lightbulb_outline,
-                size: 40,
-              ),
-              title: const Text("Today's recommendation"),
-              subtitle: Text(
-                topic == null
-                    ? 'Review your notes to keep your knowledge fresh.'
-                    : 'Study “${topic.title}” next.',
+                  const SizedBox(height: AppSpacing.medium),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _HomeStat(
+                          icon: Icons.check_circle_outline,
+                          value: '${progress.completedTopics}',
+                          label: 'Completed',
+                        ),
+                      ),
+                      const SizedBox(
+                        height: 52,
+                        child: VerticalDivider(width: 1),
+                      ),
+                      Expanded(
+                        child: _HomeStat(
+                          icon: Icons.timelapse_outlined,
+                          value: '${progress.inProgressTopics}',
+                          label: 'In progress',
+                        ),
+                      ),
+                      const SizedBox(
+                        height: 52,
+                        child: VerticalDivider(width: 1),
+                      ),
+                      Expanded(
+                        child: _HomeStat(
+                          icon: Icons.schedule_outlined,
+                          value: _studyTime,
+                          label: 'Study time',
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ),
@@ -349,9 +292,164 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  AppStatus _statusFor(String status) => switch (status) {
-    ProgressService.completed => AppStatus.completed,
-    ProgressService.inProgress => AppStatus.inProgress,
-    _ => AppStatus.notStarted,
-  };
+  Widget _buildContinueLearningCard(ThemeData theme, RoadmapTopic topic) {
+    final colors = theme.colorScheme;
+    final description = _nextStatus == ProgressService.inProgress
+        ? 'Pick up where you left off'
+        : _isRecommendedStart
+        ? 'Recommended start for your level'
+        : 'Next in your roadmap';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: colors.primary,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(
+                Icons.menu_book_outlined,
+                color: colors.onPrimary,
+                size: 24,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.medium),
+            Expanded(
+              child: Text(
+                'CONTINUE LEARNING',
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: colors.onPrimaryContainer.withValues(alpha: 0.76),
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.8,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.large),
+        Text(
+          description,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: colors.onPrimaryContainer.withValues(alpha: 0.8),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xsmall),
+        Text(
+          topic.title,
+          style: theme.textTheme.headlineSmall?.copyWith(
+            color: colors.onPrimaryContainer,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xsmall),
+        Text(
+          '$_nextStage · ${topic.difficulty}',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: colors.onPrimaryContainer.withValues(alpha: 0.76),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.large),
+        FilledButton.icon(
+          onPressed: _openNextTopic,
+          icon: const Icon(Icons.arrow_forward_outlined),
+          label: const Text('Continue Learning'),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCompletedLearningCard(ThemeData theme) {
+    final colors = theme.colorScheme;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: colors.primary,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Icon(Icons.check_rounded, color: colors.onPrimary, size: 26),
+        ),
+        const SizedBox(width: AppSpacing.medium),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'ROADMAP COMPLETE',
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: colors.onPrimaryContainer.withValues(alpha: 0.76),
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.8,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xsmall),
+              Text(
+                'A great achievement, $_name.',
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: colors.onPrimaryContainer,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xsmall),
+              Text(
+                'You completed every topic in $_career. '
+                'Take a moment to celebrate your progress.',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colors.onPrimaryContainer.withValues(alpha: 0.8),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _HomeStat extends StatelessWidget {
+  const _HomeStat({
+    required this.icon,
+    required this.value,
+    required this.label,
+  });
+
+  final IconData icon;
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      children: [
+        Icon(icon, size: 18, color: theme.colorScheme.onSurfaceVariant),
+        const SizedBox(height: AppSpacing.xsmall),
+        Text(
+          value,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xsmall),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
 }

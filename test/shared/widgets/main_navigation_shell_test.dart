@@ -47,7 +47,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Home').last);
     await tester.pumpAndSettle();
-    expect(find.text('Continue learning'), findsOneWidget);
+    expect(find.text('Continue Learning'), findsOneWidget);
   });
 
   testWidgets('reselecting a page reloads its data', (tester) async {
@@ -131,7 +131,7 @@ void main() {
     );
 
     await selectTab('Home');
-    expect(find.text('1 topics completed'), findsOneWidget);
+    expect(find.textContaining('1 of '), findsOneWidget);
   });
 
   testWidgets('changing career refreshes Home, Roadmap, and Progress', (
@@ -184,7 +184,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byType(Drawer), findsNothing);
-    expect(find.text('Continue learning'), findsOneWidget);
+    expect(find.text('Continue Learning'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Open navigation menu').first);
     await tester.pumpAndSettle();
@@ -194,6 +194,6 @@ void main() {
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('Continue learning'), findsOneWidget);
+    expect(find.text('Continue Learning'), findsOneWidget);
   });
 }

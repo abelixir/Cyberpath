@@ -19,8 +19,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Network Components'), findsOneWidget);
-    expect(find.text('1 topics completed'), findsOneWidget);
+    expect(find.text('Continue Learning'), findsOneWidget);
+    expect(find.textContaining('1 of '), findsOneWidget);
     expect(find.text('What Is Cybersecurity?'), findsNothing);
+
+    await tester.tap(find.text('Continue Learning'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('About'), findsOneWidget);
+    expect(find.text('Network Components'), findsWidgets);
   });
 
   testWidgets('shows the recommended topic for a new intermediate user', (
@@ -49,7 +56,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: HomeScreen()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Roadmap complete!'), findsOneWidget);
+    expect(find.text('ROADMAP COMPLETE'), findsOneWidget);
     expect(find.text('100%'), findsOneWidget);
     expect(find.text('You have completed every topic.'), findsNothing);
   });
