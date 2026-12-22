@@ -10,8 +10,9 @@ import '../../shared/widgets/app_ui_components.dart';
 import '../roadmap/topic_details_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, this.onMenuPressed});
+  const HomeScreen({super.key, this.refreshToken = 0, this.onMenuPressed});
 
+  final int refreshToken;
   final VoidCallback? onMenuPressed;
 
   @override
@@ -34,6 +35,12 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void didUpdateWidget(HomeScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.refreshToken != widget.refreshToken) _load();
   }
 
   Future<void> _load() async {
@@ -209,7 +216,36 @@ class _HomeScreenState extends State<HomeScreen> {
                   SectionHeader(title: 'Continue learning'),
                   const SizedBox(height: AppSpacing.medium),
                   if (topic == null)
-                    const Text('You have completed every topic.')
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AppListIcon(
+                          icon: Icons.celebration_outlined,
+                          size: 44,
+                          iconSize: 24,
+                        ),
+                        const SizedBox(width: AppSpacing.medium),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Roadmap complete!',
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: AppSpacing.xsmall),
+                              Text(
+                                'Amazing work completing every topic. '
+                                'Review your notes to keep your skills sharp.',
+                                style: muted,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    )
                   else ...[
                     Text(_nextStage, style: muted),
                     if (_isRecommendedStart) ...[

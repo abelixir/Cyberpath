@@ -27,7 +27,8 @@ void main() {
       ),
       findsOneWidget,
     );
-    await tester.tap(find.text('Add Study Session'));
+    expect(find.text('Create study session'), findsOneWidget);
+    await tester.tap(find.text('Create study session'));
     await tester.pumpAndSettle();
 
     await tester.enterText(

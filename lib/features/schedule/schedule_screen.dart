@@ -9,8 +9,9 @@ import '../../core/utils/app_spacing.dart';
 import '../../shared/widgets/app_ui_components.dart';
 
 class ScheduleScreen extends StatefulWidget {
-  const ScheduleScreen({super.key, this.onMenuPressed});
+  const ScheduleScreen({super.key, this.refreshToken = 0, this.onMenuPressed});
 
+  final int refreshToken;
   final VoidCallback? onMenuPressed;
 
   @override
@@ -26,6 +27,12 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   void initState() {
     super.initState();
     _loadSessions(showLoading: true);
+  }
+
+  @override
+  void didUpdateWidget(ScheduleScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.refreshToken != widget.refreshToken) _loadSessions();
   }
 
   Future<void> _loadSessions({bool showLoading = false}) async {
@@ -235,6 +242,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
           sessions: upcoming,
           emptyMessage:
               'No sessions yet; plan your next study block whenever you are ready.',
+          emptyAction: _createSession,
+          emptyActionLabel: 'Create study session',
           onToggleCompleted: _toggleCompleted,
           onDelete: _deleteSession,
           onEdit: _editSession,
@@ -308,6 +317,8 @@ class _SessionSection extends StatelessWidget {
     required this.title,
     required this.sessions,
     required this.emptyMessage,
+    this.emptyAction,
+    this.emptyActionLabel,
     required this.onToggleCompleted,
     required this.onDelete,
     required this.onEdit,
@@ -316,6 +327,8 @@ class _SessionSection extends StatelessWidget {
   final String title;
   final List<StudySession> sessions;
   final String emptyMessage;
+  final VoidCallback? emptyAction;
+  final String? emptyActionLabel;
   final ValueChanged<StudySession> onToggleCompleted;
   final ValueChanged<StudySession> onDelete;
   final ValueChanged<StudySession> onEdit;
@@ -329,9 +342,22 @@ class _SessionSection extends StatelessWidget {
         const SizedBox(height: AppSpacing.medium),
         if (sessions.isEmpty)
           Card(
-            child: EmptyState(
-              icon: Icons.event_note_outlined,
-              message: emptyMessage,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.medium),
+              child: Column(
+                children: [
+                  EmptyState(
+                    icon: Icons.event_note_outlined,
+                    message: emptyMessage,
+                  ),
+                  if (emptyAction != null)
+                    FilledButton.icon(
+                      onPressed: emptyAction,
+                      icon: const Icon(Icons.add_outlined),
+                      label: Text(emptyActionLabel ?? 'Add session'),
+                    ),
+                ],
+              ),
             ),
           )
         else

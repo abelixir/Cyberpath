@@ -11,8 +11,14 @@ import '../../shared/widgets/app_ui_components.dart';
 const _levels = ['Complete Beginner', 'Some Knowledge', 'Intermediate'];
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key, this.onMenuPressed, this.onCareerChanged});
+  const ProfileScreen({
+    super.key,
+    this.refreshToken = 0,
+    this.onMenuPressed,
+    this.onCareerChanged,
+  });
 
+  final int refreshToken;
   final VoidCallback? onMenuPressed;
   final VoidCallback? onCareerChanged;
 
@@ -34,6 +40,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void didUpdateWidget(ProfileScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.refreshToken != widget.refreshToken) _load();
   }
 
   Future<void> _load() async {

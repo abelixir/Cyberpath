@@ -8,8 +8,9 @@ import '../../core/utils/app_spacing.dart';
 import '../../shared/widgets/app_ui_components.dart';
 
 class ProgressScreen extends StatefulWidget {
-  const ProgressScreen({super.key, this.onMenuPressed});
+  const ProgressScreen({super.key, this.refreshToken = 0, this.onMenuPressed});
 
+  final int refreshToken;
   final VoidCallback? onMenuPressed;
 
   @override
@@ -25,6 +26,12 @@ class _ProgressScreenState extends State<ProgressScreen> {
   void initState() {
     super.initState();
     _loadProgress();
+  }
+
+  @override
+  void didUpdateWidget(ProgressScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.refreshToken != widget.refreshToken) _loadProgress();
   }
 
   Future<void> _loadProgress() async {
@@ -73,16 +80,6 @@ class _ProgressScreenState extends State<ProgressScreen> {
   }
 
   Widget _buildProgressContent(ThemeData theme, RoadmapProgress progress) {
-    if (progress.completedTopics == 0 && progress.inProgressTopics == 0) {
-      return const Center(
-        child: EmptyState(
-          icon: Icons.insights_outlined,
-          message:
-              'No progress yet; start a roadmap topic to track what you learn.',
-        ),
-      );
-    }
-
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.medium),
       children: [
@@ -92,6 +89,46 @@ class _ProgressScreenState extends State<ProgressScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (progress.completedTopics == 0) ...[
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      AppListIcon(
+                        icon: progress.inProgressTopics == 0
+                            ? Icons.flag_outlined
+                            : Icons.trending_up_outlined,
+                      ),
+                      const SizedBox(width: AppSpacing.medium),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              progress.inProgressTopics == 0
+                                  ? 'Your learning journey starts here'
+                                  : "You're off to a great start",
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.xsmall),
+                            Text(
+                              progress.inProgressTopics == 0
+                                  ? 'Choose a roadmap topic and complete it '
+                                        'to celebrate your first milestone.'
+                                  : 'Finish a topic in progress to record your '
+                                        'first completed milestone.',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.medium),
+                ],
                 ProgressCardHeader(
                   completion: progress.completion,
                   completedTopics: progress.completedTopics,
@@ -99,7 +136,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 ),
                 const SizedBox(height: AppSpacing.small),
                 Text(
-                  'Keep building your skills one topic at a time.',
+                  progress.completedTopics == 0
+                      ? 'Every expert starts with one topic.'
+                      : 'Keep building your skills one topic at a time.',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),

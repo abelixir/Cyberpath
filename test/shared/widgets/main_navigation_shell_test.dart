@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:cyberpath/core/services/progress_service.dart';
+import 'package:cyberpath/shared/widgets/app_ui_components.dart';
 import 'package:cyberpath/shared/widgets/main_navigation_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -67,6 +70,68 @@ void main() {
     expect(find.text('Networking Fundamentals'), findsOneWidget);
     expect(find.text('Networking Basics'), findsOneWidget);
     expect(find.text('1/4 topics'), findsOneWidget);
+  });
+
+  testWidgets('returning to each tab refreshes progress and schedule data', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: MainNavigationShell()));
+    await tester.pumpAndSettle();
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      'topic_status_net_intro_computer_networks',
+      ProgressService.completed,
+    );
+    await prefs.setString(
+      'study_sessions',
+      jsonEncode([
+        {
+          'id': 'refreshed-session',
+          'title': 'Refreshed study session',
+          'topicId': null,
+          'startTime': DateTime.now()
+              .add(const Duration(days: 1))
+              .toIso8601String(),
+          'durationMinutes': 45,
+          'isCompleted': false,
+          'notes': null,
+        },
+      ]),
+    );
+
+    Future<void> selectTab(String title) async {
+      await tester.tap(find.byTooltip('Open navigation menu').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(title).last);
+      await tester.pumpAndSettle();
+    }
+
+    await selectTab('Roadmap');
+    expect(find.text('1/4 topics'), findsOneWidget);
+
+    await selectTab('Progress');
+    final completedStat = find.widgetWithText(StatCard, 'Completed');
+    expect(
+      find.descendant(of: completedStat, matching: find.text('1')),
+      findsOneWidget,
+    );
+
+    await selectTab('Schedule');
+    expect(find.text('Refreshed study session'), findsOneWidget);
+
+    await selectTab('Profile');
+    final completedTopicsStat = find.widgetWithText(
+      StatCard,
+      'Completed topics',
+    );
+    expect(
+      find.descendant(of: completedTopicsStat, matching: find.text('1')),
+      findsOneWidget,
+    );
+
+    await selectTab('Home');
+    expect(find.text('1 topics completed'), findsOneWidget);
   });
 
   testWidgets('changing career refreshes Home, Roadmap, and Progress', (

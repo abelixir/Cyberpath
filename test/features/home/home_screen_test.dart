@@ -1,4 +1,5 @@
 import 'package:cyberpath/core/services/progress_service.dart';
+import 'package:cyberpath/core/data/cybersecurity_fundamentals_roadmap.dart';
 import 'package:cyberpath/features/home/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,5 +36,21 @@ void main() {
 
     expect(find.text('Incident Response'), findsWidgets);
     expect(find.text('Recommended start for your level'), findsOneWidget);
+  });
+
+  testWidgets('celebrates completion of the entire roadmap', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      for (final topic in cybersecurityFundamentalsRoadmap.stages.expand(
+        (stage) => stage.topics,
+      ))
+        'topic_status_${topic.id}': ProgressService.completed,
+    });
+
+    await tester.pumpWidget(const MaterialApp(home: HomeScreen()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Roadmap complete!'), findsOneWidget);
+    expect(find.text('100%'), findsOneWidget);
+    expect(find.text('You have completed every topic.'), findsNothing);
   });
 }

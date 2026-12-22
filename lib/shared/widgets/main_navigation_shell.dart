@@ -63,21 +63,18 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
   @override
   Widget build(BuildContext context) {
     final screens = <Widget>[
-      HomeScreen(
-        key: ValueKey('home-$_homeRefresh'),
-        onMenuPressed: _openDrawer,
-      ),
+      HomeScreen(refreshToken: _homeRefresh, onMenuPressed: _openDrawer),
       RoadmapScreen(refreshToken: _roadmapRefresh, onMenuPressed: _openDrawer),
       ScheduleScreen(
-        key: ValueKey('schedule-$_scheduleRefresh'),
+        refreshToken: _scheduleRefresh,
         onMenuPressed: _openDrawer,
       ),
       ProgressScreen(
-        key: ValueKey('progress-$_progressRefresh'),
+        refreshToken: _progressRefresh,
         onMenuPressed: _openDrawer,
       ),
       ProfileScreen(
-        key: ValueKey('profile-$_profileRefresh'),
+        refreshToken: _profileRefresh,
         onMenuPressed: _openDrawer,
         onCareerChanged: _onCareerChanged,
       ),
