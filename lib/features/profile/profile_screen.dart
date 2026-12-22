@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/data/career_paths.dart';
 import '../../core/data/roadmap_catalog.dart';
 import '../../core/services/progress_service.dart';
 import '../../core/services/schedule_service.dart';
@@ -7,20 +8,13 @@ import '../../core/services/user_prefs.dart';
 import '../../core/utils/app_spacing.dart';
 import '../../shared/widgets/app_ui_components.dart';
 
-const _careers = [
-  'Cybersecurity Fundamentals',
-  'Networking Fundamentals',
-  'Penetration Testing',
-  'SOC Analyst / Blue Team',
-  'Web Application Security',
-  'Linux and System Administration',
-];
 const _levels = ['Complete Beginner', 'Some Knowledge', 'Intermediate'];
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key, this.onMenuPressed});
+  const ProfileScreen({super.key, this.onMenuPressed, this.onCareerChanged});
 
   final VoidCallback? onMenuPressed;
+  final VoidCallback? onCareerChanged;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -114,8 +108,56 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Future<void> _changeCareer() async {
+    final career = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        child: SizedBox(
+          height: MediaQuery.sizeOf(context).height * 0.7,
+          child: ListView(
+            padding: const EdgeInsets.all(AppSpacing.medium),
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.small),
+                child: Text(
+                  'Choose your career path',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+              for (final option in careerPathOptions)
+                ListTile(
+                  title: Text(option.name),
+                  subtitle: Text(option.description),
+                  trailing: option.name == _career
+                      ? Icon(
+                          Icons.check_circle,
+                          color: Theme.of(context).colorScheme.primary,
+                        )
+                      : null,
+                  onTap: () => Navigator.pop(context, option.name),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (career == null || career == _career) return;
+
+    try {
+      await UserPrefs.saveCareer(career);
+      await _load();
+      if (!mounted) return;
+      widget.onCareerChanged?.call();
+      _showMessage('Career path changed to $career.');
+    } on Exception catch (error) {
+      if (mounted) _showMessage('Unable to change your career path: $error');
+    }
+  }
+
   Future<void> _editPreferences() async {
-    var career = _careers.contains(_career) ? _career : _careers.first;
+    final careers = [for (final option in careerPathOptions) option.name];
+    var career = careers.contains(_career) ? _career : careers.first;
     var level = _levels.contains(_level) ? _level : _levels.first;
 
     DropdownButton<String> dropdown(
@@ -144,7 +186,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text('Career path'),
-              dropdown(career, _careers, (v) {
+              dropdown(career, careers, (v) {
                 setDialogState(() => career = v!);
               }),
               const SizedBox(height: AppSpacing.medium),
@@ -170,9 +212,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (confirmed != true) return;
 
     try {
+      final careerChanged = career != _career;
       await UserPrefs.saveOnboarding(name: _name, career: career, level: level);
       await _load();
-      if (mounted) _showMessage('Preferences updated.');
+      if (mounted) {
+        if (careerChanged) widget.onCareerChanged?.call();
+        _showMessage(
+          careerChanged ? 'Career path updated.' : 'Preferences updated.',
+        );
+      }
     } on Exception catch (error) {
       if (mounted) _showMessage('Unable to save preferences: $error');
     }
@@ -272,6 +320,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Text('CURRENT CAREER', style: muted),
                 const SizedBox(height: AppSpacing.small),
                 Text(_career, style: heading),
+                const SizedBox(height: AppSpacing.small),
+                OutlinedButton.icon(
+                  onPressed: _changeCareer,
+                  icon: const Icon(Icons.swap_horiz),
+                  label: const Text('Change career path'),
+                ),
                 const SizedBox(height: AppSpacing.medium),
                 ProgressCardHeader(
                   completion: progress.completion,

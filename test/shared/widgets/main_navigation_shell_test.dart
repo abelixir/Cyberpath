@@ -69,6 +69,47 @@ void main() {
     expect(find.text('1/4 topics'), findsOneWidget);
   });
 
+  testWidgets('changing career refreshes Home, Roadmap, and Progress', (
+    tester,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('user_career', 'Cybersecurity Fundamentals');
+    await prefs.setString(
+      'topic_status_net_intro_computer_networks',
+      ProgressService.completed,
+    );
+
+    await tester.pumpWidget(const MaterialApp(home: MainNavigationShell()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Open navigation menu').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Profile').last);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Change career path'));
+    await tester.tap(find.text('Change career path'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Networking Fundamentals'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Open navigation menu').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Roadmap').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Networking Basics'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Open navigation menu').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Home').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Networking Fundamentals'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Open navigation menu').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Progress').last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('1/4 · 25%'), findsOneWidget);
+  });
+
   testWidgets('back closes the drawer, then returns to Home', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: MainNavigationShell()));
     await tester.pumpAndSettle();

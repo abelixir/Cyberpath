@@ -50,6 +50,16 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
     });
   }
 
+  void _onCareerChanged() {
+    setState(() {
+      _homeRefresh++;
+      _roadmapRefresh++;
+      _scheduleRefresh++;
+      _progressRefresh++;
+      _drawerInfo = _loadDrawerInfo();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final screens = <Widget>[
@@ -69,6 +79,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
       ProfileScreen(
         key: ValueKey('profile-$_profileRefresh'),
         onMenuPressed: _openDrawer,
+        onCareerChanged: _onCareerChanged,
       ),
       SettingsScreen(
         key: ValueKey('settings-$_selectedIndex'),

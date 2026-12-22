@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/data/career_paths.dart';
 import '../../core/services/user_prefs.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/app_spacing.dart';
@@ -16,39 +17,6 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
-  static const _careerPaths = [
-    _Option(
-      'Cybersecurity Fundamentals',
-      'Perfect for complete beginners. Learn core security concepts, threats, and basic defensive practices.',
-      Icons.shield_outlined,
-    ),
-    _Option(
-      'Networking Fundamentals',
-      'Understand networks, protocols, and the foundations of secure communication.',
-      Icons.hub_outlined,
-    ),
-    _Option(
-      'Penetration Testing',
-      'Learn ethical testing methods for identifying and validating security weaknesses.',
-      Icons.bug_report_outlined,
-    ),
-    _Option(
-      'SOC Analyst / Blue Team',
-      'Build defensive skills for monitoring, investigating, and responding to security incidents.',
-      Icons.radar_outlined,
-    ),
-    _Option(
-      'Web Application Security',
-      'Explore common web risks and learn how to assess and protect web applications.',
-      Icons.language_outlined,
-    ),
-    _Option(
-      'Linux and System Administration',
-      'Develop Linux command-line and system management skills used in cybersecurity work.',
-      Icons.terminal_outlined,
-    ),
-  ];
-
   static const _experienceLevels = [
     _Option(
       'Complete Beginner',
@@ -259,11 +227,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           children: [
             Text('Choose your starting path', style: title),
             const SizedBox(height: AppSpacing.large),
-            for (final option in _careerPaths)
+            for (final option in careerPathOptions)
               _optionCard(
-                option,
-                selected: _selectedCareerPath == option.title,
-                onTap: () => setState(() => _selectedCareerPath = option.title),
+                title: option.name,
+                description: option.description,
+                icon: option.icon,
+                selected: _selectedCareerPath == option.name,
+                onTap: () => setState(() => _selectedCareerPath = option.name),
               ),
           ],
         );
@@ -275,7 +245,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             const SizedBox(height: AppSpacing.large),
             for (final option in _experienceLevels)
               _optionCard(
-                option,
+                title: option.title,
+                description: option.description,
+                icon: option.icon,
                 selected: _selectedExperienceLevel == option.title,
                 onTap: () =>
                     setState(() => _selectedExperienceLevel = option.title),
@@ -285,8 +257,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
   }
 
-  Widget _optionCard(
-    _Option option, {
+  Widget _optionCard({
+    required String title,
+    required String description,
+    required IconData icon,
     required bool selected,
     required VoidCallback onTap,
   }) {
@@ -303,9 +277,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       child: ListTile(
         onTap: onTap,
         contentPadding: const EdgeInsets.all(AppSpacing.medium),
-        leading: Icon(option.icon, size: 20),
-        title: Text(option.title),
-        subtitle: Text(option.description),
+        leading: Icon(icon, size: 20),
+        title: Text(title),
+        subtitle: Text(description),
         trailing: selected
             ? Icon(Icons.check_circle, color: colorScheme.primary, size: 20)
             : null,

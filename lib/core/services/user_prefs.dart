@@ -51,6 +51,18 @@ class UserPrefs {
         : career;
   }
 
+  static Future<void> saveCareer(String career) async {
+    final trimmedCareer = career.trim();
+    if (trimmedCareer.isEmpty) {
+      throw ArgumentError.value(career, 'career', 'Must not be empty.');
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    if (!await prefs.setString(_keyCareer, trimmedCareer)) {
+      throw StateError('Unable to save your career path.');
+    }
+  }
+
   static Future<String> getLevel() async {
     final prefs = await SharedPreferences.getInstance();
     final level = prefs.getString(_keyLevel)?.trim();
