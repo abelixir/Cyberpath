@@ -35,3 +35,8 @@ cd Cyberpath
 flutter pub get
 flutter run
 ```
+
+## QA / Testing
+
+- [Phase 0 QA checklist](docs/qa/PHASE0_CHECKLIST.md)
+- [Phase 0 results template](docs/qa/PHASE0_RESULTS_TEMPLATE.md)
