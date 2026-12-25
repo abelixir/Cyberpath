@@ -90,60 +90,64 @@ class _ProgressScreenState extends State<ProgressScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.primary,
-                        borderRadius: BorderRadius.circular(14),
+                if (progress.completedTopics == 0) ...[
+                  EmptyState(
+                    icon: progress.inProgressTopics == 0
+                        ? Icons.flag_outlined
+                        : Icons.trending_up_outlined,
+                    title: progress.inProgressTopics == 0
+                        ? 'Your learning journey starts here'
+                        : "You're off to a great start",
+                    message: progress.inProgressTopics == 0
+                        ? 'Choose a roadmap topic and complete it to '
+                              'celebrate your first milestone.'
+                        : 'Finish a topic in progress to record your first '
+                              'completed milestone.',
+                  ),
+                  const SizedBox(height: AppSpacing.medium),
+                ] else ...[
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primary,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Icon(
+                          Icons.trending_up_outlined,
+                          color: theme.colorScheme.onPrimary,
+                        ),
                       ),
-                      child: Icon(
-                        progress.completedTopics > 0 ||
-                                progress.inProgressTopics > 0
-                            ? Icons.trending_up_outlined
-                            : Icons.flag_outlined,
-                        color: theme.colorScheme.onPrimary,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.medium),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            progress.completedTopics > 0
-                                ? "You're building real momentum"
-                                : progress.inProgressTopics == 0
-                                ? 'Your learning journey starts here'
-                                : "You're off to a great start",
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              color: theme.colorScheme.onPrimaryContainer,
-                              fontWeight: FontWeight.w700,
+                      const SizedBox(width: AppSpacing.medium),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              "You're building real momentum",
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                color: theme.colorScheme.onPrimaryContainer,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: AppSpacing.xsmall),
-                          Text(
-                            progress.completedTopics > 0
-                                ? 'Keep growing your skills, one topic at a time.'
-                                : progress.inProgressTopics == 0
-                                ? 'Choose a roadmap topic and complete it '
-                                      'to celebrate your first milestone.'
-                                : 'Finish a topic in progress to record your '
-                                      'first completed milestone.',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onPrimaryContainer
-                                  .withValues(alpha: 0.8),
+                            const SizedBox(height: AppSpacing.xsmall),
+                            Text(
+                              'Keep growing your skills, one topic at a time.',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onPrimaryContainer
+                                    .withValues(alpha: 0.8),
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.large),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.large),
+                ],
                 ProgressCardHeader(
                   completion: progress.completion,
                   completedTopics: progress.completedTopics,

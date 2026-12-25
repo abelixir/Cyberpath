@@ -1,4 +1,5 @@
 import 'package:cyberpath/features/schedule/schedule_screen.dart';
+import 'package:cyberpath/shared/widgets/app_ui_components.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -27,6 +28,8 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(find.byType(EmptyState), findsNWidgets(2));
+    expect(find.text('Make time for your next milestone'), findsOneWidget);
     expect(find.text('Create study session'), findsOneWidget);
     await tester.ensureVisible(find.text('Create study session'));
     await tester.tap(find.text('Create study session'));

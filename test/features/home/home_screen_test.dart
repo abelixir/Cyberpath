@@ -1,11 +1,24 @@
 import 'package:cyberpath/core/services/progress_service.dart';
 import 'package:cyberpath/core/data/cybersecurity_fundamentals_roadmap.dart';
 import 'package:cyberpath/features/home/home_screen.dart';
+import 'package:cyberpath/shared/widgets/app_ui_components.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  testWidgets('shows an encouraging empty progress state for a new learner', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+
+    await tester.pumpWidget(const MaterialApp(home: HomeScreen()));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(EmptyState), findsOneWidget);
+    expect(find.text('Your first milestone starts here'), findsOneWidget);
+  });
+
   testWidgets('progress and continue learning use the selected roadmap', (
     tester,
   ) async {

@@ -16,6 +16,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: ProgressScreen()));
     await tester.pumpAndSettle();
 
+    expect(find.byType(EmptyState), findsOneWidget);
     expect(find.text('Your learning journey starts here'), findsOneWidget);
     expect(find.text('Every expert starts with one topic.'), findsOneWidget);
     expect(find.text('Stage progress'), findsOneWidget);

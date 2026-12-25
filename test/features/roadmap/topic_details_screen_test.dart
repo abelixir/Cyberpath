@@ -110,6 +110,11 @@ void main() {
     await tester.tap(find.text('Mark as Completed'));
     await tester.pumpAndSettle();
 
+    expect(find.text('Topic completed'), findsOneWidget);
+    expect(
+      find.text('Topic completed. Your progress has been saved.'),
+      findsOneWidget,
+    );
     expect(find.text('Completed'), findsWidgets);
     expect(find.text('Back to In Progress'), findsOneWidget);
     expect(

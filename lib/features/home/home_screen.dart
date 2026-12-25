@@ -249,6 +249,17 @@ class _HomeScreenState extends State<HomeScreen> {
                       valueColor: AlwaysStoppedAnimation(colors.primary),
                     ),
                   ),
+                  if (progress.completedTopics == 0 &&
+                      progress.inProgressTopics == 0) ...[
+                    const SizedBox(height: AppSpacing.small),
+                    const EmptyState(
+                      icon: Icons.flag_outlined,
+                      title: 'Your first milestone starts here',
+                      message:
+                          'Complete the recommended topic above to begin '
+                          'tracking your progress.',
+                    ),
+                  ],
                   const SizedBox(height: AppSpacing.medium),
                   Row(
                     children: [

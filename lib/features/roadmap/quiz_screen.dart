@@ -20,8 +20,15 @@ class _QuizScreenState extends State<QuizScreen> {
   late final List<List<String>> _options = [
     for (final q in _questions) [...q.options]..shuffle(),
   ];
+  final ScrollController _scrollController = ScrollController();
   final Map<int, String> _answers = {};
   int? _score;
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   Future<void> _submit() async {
     var score = 0;
@@ -34,7 +41,13 @@ class _QuizScreenState extends State<QuizScreen> {
         ProgressService.completed,
       );
     }
-    if (mounted) setState(() => _score = score);
+    if (!mounted) return;
+    setState(() => _score = score);
+    await _scrollController.animateTo(
+      0,
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOutCubic,
+    );
   }
 
   @override
@@ -42,28 +55,47 @@ class _QuizScreenState extends State<QuizScreen> {
     final score = _score;
     final passed = score != null && score / _questions.length >= 0.7;
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final semanticColors = AppSemanticColors.of(context);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Quiz')),
       body: ListView(
+        controller: _scrollController,
         padding: const EdgeInsets.all(AppSpacing.medium),
         children: [
           Text(
-            'Answer each question, then review your results.',
+            score == null
+                ? 'Answer each question, then review your results.'
+                : passed
+                ? 'Review the explanations below before returning to your topic.'
+                : 'Review your answers below, then try the quiz again.',
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+              color: colors.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: AppSpacing.medium),
           if (score != null)
             Card(
+              color: passed ? colors.primaryContainer : null,
               child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.medium),
+                padding: const EdgeInsets.all(AppSpacing.large),
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    AppListIcon(
-                      icon: passed ? Icons.check_circle : Icons.replay_outlined,
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: passed
+                            ? colors.primary
+                            : colors.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Icon(
+                        passed ? Icons.check_rounded : Icons.replay_outlined,
+                        color: passed ? colors.onPrimary : colors.primary,
+                      ),
                     ),
                     const SizedBox(width: AppSpacing.medium),
                     Expanded(
@@ -71,20 +103,37 @@ class _QuizScreenState extends State<QuizScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Score: $score of ${_questions.length}',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
+                            passed ? 'Quiz passed' : 'Quiz results',
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              color: passed ? colors.onPrimaryContainer : null,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                           const SizedBox(height: AppSpacing.xsmall),
                           Text(
-                            passed
-                                ? 'Passed. Topic completed.'
-                                : 'Review your answers and try again.',
+                            'Score: $score of ${_questions.length}',
                             style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
+                              color: passed
+                                  ? colors.onPrimaryContainer.withValues(
+                                      alpha: 0.8,
+                                    )
+                                  : colors.onSurfaceVariant,
                             ),
                           ),
+                          const SizedBox(height: AppSpacing.medium),
+                          if (passed)
+                            const StatusChip(
+                              status: AppStatus.completed,
+                              label: 'Topic marked completed',
+                            )
+                          else
+                            Text(
+                              'Review the correct answers and explanations '
+                              'to strengthen your understanding.',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -92,6 +141,10 @@ class _QuizScreenState extends State<QuizScreen> {
                 ),
               ),
             ),
+          if (score != null) ...[
+            const SizedBox(height: AppSpacing.medium),
+            const SectionHeader(title: 'Answer review'),
+          ],
           for (var i = 0; i < _questions.length; i++) ...[
             const SizedBox(height: AppSpacing.small),
             Card(
@@ -153,7 +206,7 @@ class _QuizScreenState extends State<QuizScreen> {
                       _answers.clear();
                       _score = null;
                     }),
-              child: Text(passed ? 'Done' : 'Try again'),
+              child: Text(passed ? 'Back to Topic' : 'Try again'),
             ),
         ],
       ),

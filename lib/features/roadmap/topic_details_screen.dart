@@ -74,10 +74,16 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
   }
 
   Future<void> _setStatus(String status) async {
+    final wasCompleted = _status == ProgressService.completed;
     setState(() => _isSaving = true);
     try {
       await ProgressService.setTopicStatus(topic.id, status);
-      if (mounted) setState(() => _status = status);
+      if (mounted) {
+        setState(() => _status = status);
+        if (status == ProgressService.completed && !wasCompleted) {
+          _showMessage('Topic completed. Your progress has been saved.');
+        }
+      }
     } catch (error) {
       if (mounted) _showMessage('Unable to save progress: $error');
     } finally {
@@ -254,6 +260,56 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
                     ),
                   ),
                 ),
+                if (isCompleted) ...[
+                  const SizedBox(height: AppSpacing.medium),
+                  Card(
+                    color: colors.primaryContainer,
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.medium),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: colors.primary,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              Icons.check_rounded,
+                              color: colors.onPrimary,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.medium),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Topic completed',
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    color: colors.onPrimaryContainer,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: AppSpacing.xsmall),
+                                Text(
+                                  'This topic is now part of your completed '
+                                  'roadmap.',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: colors.onPrimaryContainer.withValues(
+                                      alpha: 0.8,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
                 ..._section('About', Icons.info_outline, [
                   Padding(
                     padding: const EdgeInsets.all(AppSpacing.medium),

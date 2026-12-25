@@ -3,6 +3,7 @@ import 'package:cyberpath/core/theme/app_theme.dart';
 import 'package:cyberpath/features/home/home_screen.dart';
 import 'package:cyberpath/features/profile/profile_screen.dart';
 import 'package:cyberpath/features/progress/progress_screen.dart';
+import 'package:cyberpath/features/roadmap/quiz_screen.dart';
 import 'package:cyberpath/features/roadmap/roadmap_screen.dart';
 import 'package:cyberpath/features/roadmap/topic_details_screen.dart';
 import 'package:cyberpath/features/schedule/schedule_screen.dart';
@@ -27,6 +28,7 @@ void main() {
       ('Schedule', () => const ScheduleScreen()),
       ('Progress', () => const ProgressScreen()),
       ('Profile', () => const ProfileScreen()),
+      ('Quiz', () => const QuizScreen(topicId: 'what_is_cybersecurity')),
       ('Settings', () => const SettingsScreen()),
       ('Topic', () => TopicDetailsScreen(topic: topic)),
     ];
