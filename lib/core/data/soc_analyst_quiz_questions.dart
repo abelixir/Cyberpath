@@ -36,8 +36,8 @@ const socAnalystQuizQuestions = <String, List<QuizQuestion>>{
       'A SOC shift handoff should include:',
       [
         'Open cases and current priorities',
-        'Personal social media activity',
-        'Unrelated application release notes',
+        'Cases closed with no outstanding follow-up',
+        'Unrelated operational notices with no security impact',
       ],
       'A handoff keeps investigations and priorities continuous.',
       correctAnswer: 'Open cases and current priorities',
@@ -55,9 +55,9 @@ const socAnalystQuizQuestions = <String, List<QuizQuestion>>{
       correctAnswer: 'A record of a system or security event',
     ),
     QuizQuestion(
-      'A useful log correlation key is:',
-      ['Timestamp', 'User account name', 'Window position'],
-      'Time helps associate activity across sources.',
+      'Before correlating events from different systems, which field should be normalized to a common standard?',
+      ['Timestamp', 'Event description', 'Alert severity'],
+      'Consistent time zones and formats help establish event order across sources.',
       correctAnswer: 'Timestamp',
     ),
     QuizQuestion(
@@ -109,7 +109,7 @@ const socAnalystQuizQuestions = <String, List<QuizQuestion>>{
         'A routine software update',
         'A scheduled backup',
       ],
-      'Large outbound transfers warrant investigation.',
+      'A volume change is a lead, not proof; compare it with the host, user, destination, and expected workload.',
       correctAnswer: 'Possible suspicious transfer',
     ),
     QuizQuestion(
@@ -292,8 +292,8 @@ const socAnalystQuizQuestions = <String, List<QuizQuestion>>{
       'The incident response preparation phase:',
       [
         'Builds plans and capabilities before an incident',
-        'Deletes all evidence',
-        'Starts after every system is rebuilt',
+        'Begins only after a security incident is confirmed',
+        'Focuses on restoring systems after containment',
       ],
       'Preparation improves readiness.',
       correctAnswer: 'Builds plans and capabilities before an incident',
@@ -312,8 +312,8 @@ const socAnalystQuizQuestions = <String, List<QuizQuestion>>{
       'Evidence should be:',
       [
         'Preserved with careful handling',
-        'Shared with no evidence log',
-        'Converted into an incident summary',
+        'Collected without recording its source or handler',
+        'Modified to remove unrelated context before preservation',
       ],
       'Proper preservation maintains reliability.',
       correctAnswer: 'Preserved with careful handling',
@@ -406,10 +406,10 @@ const socAnalystQuizQuestions = <String, List<QuizQuestion>>{
       'A timeline helps:',
       [
         'Show investigation and incident events in order',
-        'Hide unresolved evidence gaps from the incident report',
-        'Replace original evidence logs with a short summary',
+        'Estimate the impact of events over time',
+        'Replace original evidence with analyst conclusions',
       ],
-      'Timelines clarify what happened and when.',
+      'A timeline orders observed events and can help assess impact; it complements rather than replaces source evidence.',
       correctAnswer: 'Show investigation and incident events in order',
     ),
   ],

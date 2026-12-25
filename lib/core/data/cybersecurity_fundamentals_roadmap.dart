@@ -48,12 +48,12 @@ const cybersecurityFundamentalsRoadmap = CareerRoadmap(
   id: 'cybersecurity_fund',
   title: 'Cybersecurity Fundamentals',
   description:
-      'Introduce beginners to cybersecurity concepts, security principles, common threats and defensive practices.',
+      'Build a practical foundation in security goals, common controls, everyday threats, and personal defense.',
   stages: [
     // ====================== STAGE 1 ======================
     RoadmapStage(
       id: 'intro_to_cybersecurity',
-      title: 'Introduction to Cybersecurity',
+      title: 'Cybersecurity Foundations',
       description:
           'Understand what cybersecurity is, why it matters, and the main areas of the field.',
       topics: [
@@ -64,11 +64,11 @@ const cybersecurityFundamentalsRoadmap = CareerRoadmap(
               'Learn the definition and importance of cybersecurity, and how it differs from information security.',
           difficulty: 'Beginner',
           objectives: [
-            'Define cybersecurity',
-            'Explain why cybersecurity is important',
-            'Differentiate information security and cybersecurity',
-            'Describe personal, organizational and national security needs',
-            'List common cybersecurity career paths',
+            'Define cybersecurity as protecting systems and information from unauthorized access, disruption, or change',
+            'Identify assets, threats, vulnerabilities, and controls in a simple scenario',
+            'Differentiate cybersecurity from broader information security with one example of each',
+            'Describe one likely impact of an incident on an individual and an organization',
+            'Compare the responsibilities of two common cybersecurity roles',
           ],
         ),
         RoadmapTopic(
@@ -78,10 +78,10 @@ const cybersecurityFundamentalsRoadmap = CareerRoadmap(
               'Learn the three core principles of security: Confidentiality, Integrity and Availability.',
           difficulty: 'Beginner',
           objectives: [
-            'Explain Confidentiality',
-            'Explain Integrity',
-            'Explain Availability',
-            'Give real-world examples of security failures',
+            'Define confidentiality, integrity, and availability in your own words',
+            'Match a data exposure, unauthorized change, and service outage to the affected principle',
+            'Choose a control that supports each CIA principle in a stated scenario',
+            'Explain how one incident can affect more than one CIA principle',
           ],
           prerequisites: ['what_is_cybersecurity'],
         ),
@@ -92,12 +92,10 @@ const cybersecurityFundamentalsRoadmap = CareerRoadmap(
               'Explore the main domains of cybersecurity such as network, application, cloud and endpoint security.',
           difficulty: 'Beginner',
           objectives: [
-            'Describe network security',
-            'Describe application security',
-            'Describe information security',
-            'Describe cloud security',
-            'Describe endpoint security',
-            'Describe operational security',
+            'Distinguish network, application, endpoint, and cloud security by the assets they protect',
+            'Match a firewall, secure code review, and device encryption to the relevant security domain',
+            'Classify a sample control as preventive, detective, or corrective',
+            'Explain why organizations use overlapping security domains and controls',
           ],
           prerequisites: ['what_is_cybersecurity'],
         ),
@@ -108,12 +106,10 @@ const cybersecurityFundamentalsRoadmap = CareerRoadmap(
               'Learn the most common types of cyber threats that individuals and organizations face.',
           difficulty: 'Beginner',
           objectives: [
-            'Explain malware',
-            'Explain phishing',
-            'Explain social engineering',
-            'Explain password attacks',
-            'Explain insider threats',
-            'Explain denial-of-service attacks',
+            'Distinguish malware, phishing, credential abuse, insider misuse, and denial of service',
+            'Identify warning signs and likely impact in three short threat scenarios',
+            'Match each scenario to one practical preventive or detective control',
+            'Describe the safe reporting steps to take after a suspected incident',
           ],
           prerequisites: ['what_is_cybersecurity'],
         ),
@@ -123,9 +119,9 @@ const cybersecurityFundamentalsRoadmap = CareerRoadmap(
     // ====================== STAGE 2 ======================
     RoadmapStage(
       id: 'security_principles',
-      title: 'Security Principles',
+      title: 'Security Controls and Risk',
       description:
-          'Learn the core principles and technologies that protect systems and data.',
+          'Apply identity, cryptography, risk, and defensive technology concepts to common security decisions.',
       topics: [
         RoadmapTopic(
           id: 'authentication_authorization',
@@ -134,11 +130,11 @@ const cybersecurityFundamentalsRoadmap = CareerRoadmap(
               'Understand how systems verify identity and control access to resources.',
           difficulty: 'Beginner',
           objectives: [
-            'Explain identification',
-            'Explain authentication',
-            'Explain authorization',
-            'Describe multi-factor authentication',
-            'Explain access control',
+            'Differentiate identification, authentication, and authorization using a login example',
+            'Classify a password, security key, and biometric as authentication factors',
+            'Explain why multi-factor authentication combines different factor types',
+            'Map three application roles to the resources and actions each needs',
+            'Apply least privilege to reduce one role’s unnecessary access',
           ],
         ),
         RoadmapTopic(
@@ -148,12 +144,11 @@ const cybersecurityFundamentalsRoadmap = CareerRoadmap(
               'Learn how encryption, hashing and digital signatures protect data.',
           difficulty: 'Beginner',
           objectives: [
-            'Explain plaintext and ciphertext',
-            'Describe symmetric encryption',
-            'Describe asymmetric encryption',
-            'Explain hashing',
-            'Explain digital signatures',
-            'Explain certificates',
+            'Distinguish encryption, hashing, and digital signatures by purpose and reversibility',
+            'Compare when symmetric and public-key cryptography are commonly used',
+            'Explain how a digital signature supports integrity and authenticity',
+            'Identify the issuer, subject, and validity period in a browser certificate view',
+            'Describe the role of TLS in protecting data in transit',
           ],
         ),
         RoadmapTopic(
@@ -163,11 +158,11 @@ const cybersecurityFundamentalsRoadmap = CareerRoadmap(
               'Understand security policies, vulnerabilities, threats and how risk is managed.',
           difficulty: 'Beginner',
           objectives: [
-            'Explain security policies',
-            'Differentiate vulnerabilities and threats',
-            'Describe risk assessment',
-            'Describe risk mitigation',
-            'Explain the importance of security awareness',
+            'Identify an asset, threat, vulnerability, and control in a short case study',
+            'Estimate likelihood and impact for a stated risk and explain the rating',
+            'Choose and justify an accept, avoid, transfer, or mitigate response',
+            'Turn one security policy requirement into a verifiable user action',
+            'Describe how awareness training supports, but does not replace, technical controls',
           ],
         ),
         RoadmapTopic(
@@ -177,11 +172,11 @@ const cybersecurityFundamentalsRoadmap = CareerRoadmap(
               'Learn the main defensive technologies used to protect networks and systems.',
           difficulty: 'Beginner',
           objectives: [
-            'Explain firewalls',
-            'Explain antivirus and endpoint protection',
-            'Explain IDS and IPS',
-            'Explain VPNs',
-            'Describe security monitoring',
+            'Compare a firewall, IDS, and IPS by their purpose and response to traffic',
+            'Identify endpoint protection and VPN roles in a small organization scenario',
+            'Distinguish security monitoring from a control that directly blocks activity',
+            'Choose a suitable control for a stated network or device risk',
+            'Explain one limitation of relying on a single security technology',
           ],
         ),
       ],
@@ -190,9 +185,9 @@ const cybersecurityFundamentalsRoadmap = CareerRoadmap(
     // ====================== STAGE 3 ======================
     RoadmapStage(
       id: 'practical_security_awareness',
-      title: 'Practical Security Awareness',
+      title: 'Everyday Defensive Practices',
       description:
-          'Apply security knowledge to everyday practices and personal protection.',
+          'Use repeatable account, communication, and device practices to reduce common personal risks.',
       topics: [
         RoadmapTopic(
           id: 'password_security',
@@ -201,11 +196,11 @@ const cybersecurityFundamentalsRoadmap = CareerRoadmap(
               'Learn how to create and manage strong passwords and protect credentials.',
           difficulty: 'Beginner',
           objectives: [
-            'Explain password strength',
-            'Describe password managers',
-            'Explain the danger of password reuse',
-            'Describe multi-factor authentication',
-            'Explain credential protection',
+            'Create a unique passphrase and explain how length and uniqueness reduce guessing and reuse risk',
+            'Use a password manager to generate and store a unique credential',
+            'Explain how credential reuse enables credential-stuffing attacks',
+            'Enable multi-factor authentication on an account and identify its factor types',
+            'Describe what to do if a credential may have been exposed',
           ],
         ),
         RoadmapTopic(
@@ -215,11 +210,11 @@ const cybersecurityFundamentalsRoadmap = CareerRoadmap(
               'Learn how to recognize and respond to social engineering and phishing attacks.',
           difficulty: 'Beginner',
           objectives: [
-            'Identify phishing attempts',
-            'Explain email security practices',
-            'Recognize impersonation attacks',
-            'Identify suspicious links and attachments',
-            'Describe safe reporting procedures',
+            'Identify sender, urgency, link, and attachment warning signs in a sample message',
+            'Verify an unexpected request using a separate, trusted contact channel',
+            'Distinguish phishing from targeted spear phishing using scenario details',
+            'Describe how to report a suspicious message without opening its attachment or link',
+            'Choose a safe response to a request for a password or one-time code',
           ],
         ),
         RoadmapTopic(
@@ -229,11 +224,11 @@ const cybersecurityFundamentalsRoadmap = CareerRoadmap(
               'Learn practical steps to secure personal devices and data.',
           difficulty: 'Beginner',
           objectives: [
-            'Explain the importance of operating system updates',
-            'Manage application permissions',
-            'Describe device encryption',
-            'Explain the value of backups',
-            'Practice safe network usage',
+            'Enable automatic updates and verify the operating system reports no pending security updates',
+            'Review application permissions and remove access that is not needed',
+            'Check whether device encryption and a screen lock are enabled',
+            'Create a backup and verify that a sample file can be restored',
+            'Compare safe options for connecting through a public or home network',
           ],
         ),
       ],

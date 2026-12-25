@@ -32,10 +32,10 @@ const penetrationTestingRoadmap = CareerRoadmap(
               'Review network fundamentals that support authorized security assessments.',
           difficulty: 'Beginner',
           objectives: [
-            'Explain IP addressing, ports, and common protocols',
-            'Describe routing, DNS, and network segmentation',
-            'Interpret basic client-server traffic flows',
-            'Relate network exposure to assessment scope',
+            'Interpret an IP address, port, and protocol in a sample connection',
+            'Explain how DNS and routing support a client-server exchange',
+            'Describe how segmentation limits which systems are in scope',
+            'Compare an observed service with its written assessment scope',
           ],
           prerequisites: ['pentest_intro'],
         ),
@@ -82,10 +82,10 @@ const penetrationTestingRoadmap = CareerRoadmap(
               'Learn how browsers, web servers, and applications exchange information.',
           difficulty: 'Beginner',
           objectives: [
-            'Describe HTTP requests, responses, and headers',
-            'Explain cookies, sessions, and basic authentication',
-            'Identify client-side and server-side components',
-            'Use browser developer tools to inspect a request',
+            'Identify method, path, headers, and response status in a sample exchange',
+            'Explain how cookies and sessions maintain application state',
+            'Use browser developer tools to inspect a request to a practice application',
+            'Distinguish client-side from server-side application responsibilities',
           ],
           prerequisites: ['pentest_networking'],
         ),
@@ -208,7 +208,7 @@ const penetrationTestingRoadmap = CareerRoadmap(
           title: 'Reporting and Documentation',
           description:
               'Create clear, evidence-based reports for technical and non-technical audiences.',
-          difficulty: 'Beginner',
+          difficulty: 'Intermediate',
           objectives: [
             'Write concise findings with impact and supporting evidence',
             'Provide practical, prioritized remediation guidance',

@@ -53,10 +53,42 @@ void main() {
         .expand((stage) => stage.topics)
         .toList();
     final topicIds = topics.map((topic) => topic.id).toSet();
+    final stageIndexByTopicId = <String, int>{};
+    final topicIndexById = <String, int>{};
+
+    for (final roadmap in roadmaps) {
+      for (
+        var stageIndex = 0;
+        stageIndex < roadmap.stages.length;
+        stageIndex++
+      ) {
+        final stage = roadmap.stages[stageIndex];
+        for (
+          var topicIndex = 0;
+          topicIndex < stage.topics.length;
+          topicIndex++
+        ) {
+          final topic = stage.topics[topicIndex];
+          stageIndexByTopicId[topic.id] = stageIndex;
+          topicIndexById[topic.id] = topicIndex;
+        }
+      }
+    }
 
     expect(topicIds, hasLength(topics.length));
     for (final topic in topics) {
       expect(topic.id, matches(RegExp(r'^[a-z][a-z0-9_]*$')));
+      expect(topic.description.trim(), isNotEmpty, reason: topic.title);
+      expect(
+        topic.objectives.length,
+        inInclusiveRange(3, 6),
+        reason: topic.title,
+      );
+      expect(
+        topic.objectives.every((objective) => objective.trim().isNotEmpty),
+        isTrue,
+        reason: '${topic.title} has an empty learning objective',
+      );
       expect(
         topic.prerequisites.every(topicIds.contains),
         isTrue,
@@ -67,8 +99,16 @@ void main() {
         anyOf('Beginner', 'Intermediate'),
         reason: '${topic.title} has an invalid difficulty',
       );
-      if (topic.id.startsWith('net_') || topic.id.startsWith('pentest_')) {
-        expect(topic.objectives.length, inInclusiveRange(3, 6));
+      for (final prerequisiteId in topic.prerequisites) {
+        final prerequisiteStageIndex = stageIndexByTopicId[prerequisiteId]!;
+        final topicStageIndex = stageIndexByTopicId[topic.id]!;
+        expect(
+          prerequisiteStageIndex < topicStageIndex ||
+              (prerequisiteStageIndex == topicStageIndex &&
+                  topicIndexById[prerequisiteId]! < topicIndexById[topic.id]!),
+          isTrue,
+          reason: '${topic.title} depends on a later topic',
+        );
       }
     }
   });

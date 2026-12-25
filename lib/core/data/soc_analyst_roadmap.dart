@@ -8,9 +8,9 @@ const socAnalystRoadmap = CareerRoadmap(
   stages: [
     RoadmapStage(
       id: 'soc_foundations',
-      title: 'SOC Foundations',
+      title: 'SOC Operations Foundations',
       description:
-          'Learn the SOC role, how security data is collected, and how to observe network activity.',
+          'Learn analyst responsibilities and the host and network telemetry used to establish investigation context.',
       topics: [
         RoadmapTopic(
           id: 'soc_role_and_tiers',
@@ -19,9 +19,10 @@ const socAnalystRoadmap = CareerRoadmap(
               'Understand the SOC mission and how analyst responsibilities are organized across tiers.',
           difficulty: 'Beginner',
           objectives: [
-            'Describe the purpose of a SOC',
-            'Compare SOC analyst tiers',
-            'Explain escalation responsibilities',
+            'Describe the SOC mission and distinguish monitoring from incident response',
+            'Compare tier 1 and tier 2 responsibilities for a sample alert',
+            'Identify when an alert requires escalation and what context to include',
+            'Prepare a shift handoff with case status, evidence, owner, and next action',
           ],
         ),
         RoadmapTopic(
@@ -31,9 +32,10 @@ const socAnalystRoadmap = CareerRoadmap(
               'Learn how to read common security logs and turn events into useful evidence.',
           difficulty: 'Beginner',
           objectives: [
-            'Identify common log sources',
-            'Explain fields in security events',
-            'Correlate events by host and time',
+            'Identify the source, timestamp, host, user, action, and outcome in a sample event',
+            'Normalize timestamps before comparing events from two log sources',
+            'Correlate related events by host, account, and time window',
+            'Separate observed facts from conclusions in an investigation note',
           ],
           prerequisites: ['soc_role_and_tiers'],
         ),
@@ -44,9 +46,10 @@ const socAnalystRoadmap = CareerRoadmap(
               'Use network telemetry to understand traffic, hosts, and suspicious communication.',
           difficulty: 'Beginner',
           objectives: [
-            'Describe flow and packet telemetry',
-            'Identify normal network connections',
-            'Recognize suspicious network behavior',
+            'Distinguish flow metadata from packet-level evidence and state each limitation',
+            'Summarize a connection using source, destination, protocol, port, and volume',
+            'Compare a sample connection with its expected business context',
+            'Record evidence that supports further review without treating an anomaly as proof',
           ],
           prerequisites: ['soc_role_and_tiers'],
         ),
@@ -54,9 +57,9 @@ const socAnalystRoadmap = CareerRoadmap(
     ),
     RoadmapStage(
       id: 'soc_detection_analysis',
-      title: 'Detection and Analysis',
+      title: 'Detection and Alert Analysis',
       description:
-          'Study SIEM detection, alert triage, threat intelligence, and adversary behavior.',
+          'Use SIEM data and contextual intelligence to validate alerts and document detection coverage.',
       topics: [
         RoadmapTopic(
           id: 'soc_siem_fundamentals',
@@ -65,9 +68,10 @@ const socAnalystRoadmap = CareerRoadmap(
               'Learn how a SIEM collects, normalizes, and searches security data.',
           difficulty: 'Intermediate',
           objectives: [
-            'Explain the SIEM data pipeline',
-            'Search events using queries',
-            'Recognize useful detection fields',
+            'Describe collection, parsing, normalization, search, and alerting in a SIEM pipeline',
+            'Write a basic query against sample logs to filter by time, host, or event type',
+            'Identify fields needed to investigate an authentication or endpoint alert',
+            'Explain how missing or inconsistent telemetry can weaken a detection',
           ],
           prerequisites: [
             'soc_logs_and_events',
@@ -81,9 +85,10 @@ const socAnalystRoadmap = CareerRoadmap(
               'Apply a repeatable process to validate, prioritize, and disposition alerts.',
           difficulty: 'Intermediate',
           objectives: [
-            'Determine alert severity',
-            'Gather relevant context',
-            'Document triage decisions',
+            'Validate an alert against its source event and related host or account context',
+            'Assign a priority using stated severity, asset impact, and confidence',
+            'Classify a sample alert as confirmed, benign, or requiring more evidence',
+            'Document the evidence, disposition, and next action for another analyst',
           ],
           prerequisites: ['soc_siem_fundamentals'],
         ),
@@ -94,9 +99,10 @@ const socAnalystRoadmap = CareerRoadmap(
               'Use structured indicators and intelligence context to support investigations.',
           difficulty: 'Intermediate',
           objectives: [
-            'Distinguish indicators and intelligence',
-            'Use a threat intelligence platform',
-            'Judge source reliability',
+            'Distinguish an observable indicator from intelligence that explains its context',
+            'Assess an indicator source for provenance, age, confidence, and relevance',
+            'Enrich a sample indicator using a reputable platform without submitting sensitive data',
+            'Explain why an indicator alone is insufficient to confirm malicious activity',
           ],
           prerequisites: ['soc_alert_triage'],
         ),
@@ -107,9 +113,10 @@ const socAnalystRoadmap = CareerRoadmap(
               'Map adversary behavior to ATT&CK techniques for detection and reporting.',
           difficulty: 'Intermediate',
           objectives: [
-            'Navigate tactics and techniques',
-            'Map observations to ATT&CK',
-            'Use ATT&CK to find detection gaps',
+            'Differentiate ATT&CK tactics, techniques, and sub-techniques',
+            'Map a documented behavior to a technique and cite the supporting evidence',
+            'Use a coverage matrix to identify a detection gap for a relevant technique',
+            'Explain why ATT&CK mappings describe behavior rather than prove attribution',
           ],
           prerequisites: ['soc_alert_triage'],
         ),
@@ -117,9 +124,9 @@ const socAnalystRoadmap = CareerRoadmap(
     ),
     RoadmapStage(
       id: 'soc_incident_response',
-      title: 'Incident Response',
+      title: 'Incident Investigation and Communication',
       description:
-          'Investigate incidents, analyze phishing, and communicate findings clearly.',
+          'Preserve evidence, determine incident scope, and communicate defensible findings for response.',
       topics: [
         RoadmapTopic(
           id: 'soc_incident_response',
@@ -128,9 +135,10 @@ const socAnalystRoadmap = CareerRoadmap(
               'Follow the incident response lifecycle while preserving evidence and scope.',
           difficulty: 'Intermediate',
           objectives: [
-            'Describe incident response phases',
-            'Preserve relevant evidence',
-            'Coordinate containment actions',
+            'Describe preparation, detection, containment, eradication, recovery, and lessons learned',
+            'Build an incident timeline from timestamped sample evidence',
+            'Select evidence to preserve and record its source, collector, and handling',
+            'Recommend a proportionate containment action and identify required approval',
           ],
           prerequisites: ['soc_alert_triage', 'soc_mitre_attack'],
         ),
@@ -141,9 +149,10 @@ const socAnalystRoadmap = CareerRoadmap(
               'Analyze suspected phishing messages and determine their scope and impact.',
           difficulty: 'Intermediate',
           objectives: [
-            'Inspect message headers safely',
-            'Analyze links and attachments',
-            'Search for related activity',
+            'Inspect sender and routing details in a message header without opening suspicious content',
+            'Record visible URL and attachment indicators using safe inspection procedures',
+            'Search a provided mail dataset for related recipients or message identifiers',
+            'Summarize campaign scope and recommend user notification or containment steps',
           ],
           prerequisites: ['soc_incident_response'],
         ),
@@ -154,9 +163,10 @@ const socAnalystRoadmap = CareerRoadmap(
               'Write concise incident reports and escalate findings using clear evidence.',
           difficulty: 'Intermediate',
           objectives: [
-            'Structure an investigation summary',
-            'Record evidence and uncertainty',
-            'Escalate with an appropriate priority',
+            'Write an incident summary with scope, timeline, impact, and response actions',
+            'Separate verified evidence, assumptions, and unresolved questions',
+            'Choose an escalation owner and priority from a stated severity matrix',
+            'Present technical findings in plain language for a decision-maker',
           ],
           prerequisites: ['soc_phishing_investigation'],
         ),

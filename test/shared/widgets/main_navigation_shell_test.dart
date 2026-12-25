@@ -40,7 +40,7 @@ void main() {
 
     await tester.tap(find.text('Roadmap').last);
     await tester.pumpAndSettle();
-    expect(find.text('Networking Basics'), findsOneWidget);
+    expect(find.text('Network Foundations and Models'), findsOneWidget);
     expect(find.byType(Drawer), findsNothing);
 
     await tester.tap(find.byTooltip('Open navigation menu').first);
@@ -68,7 +68,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Networking Fundamentals'), findsOneWidget);
-    expect(find.text('Networking Basics'), findsOneWidget);
+    expect(find.text('Network Foundations and Models'), findsOneWidget);
     expect(find.text('1/4 topics'), findsOneWidget);
   });
 
@@ -160,7 +160,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Roadmap').last);
     await tester.pumpAndSettle();
-    expect(find.text('Networking Basics'), findsOneWidget);
+    expect(find.text('Network Foundations and Models'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Open navigation menu').first);
     await tester.pumpAndSettle();

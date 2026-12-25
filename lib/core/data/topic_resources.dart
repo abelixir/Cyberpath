@@ -168,9 +168,9 @@ const _thm = LearningResource(
   'https://tryhackme.com/',
 );
 const _nist80061 = LearningResource(
-  'NIST SP 800-61: Incident Handling',
+  'NIST SP 800-61 Rev. 3: Incident Response',
   'Standard',
-  'https://csrc.nist.gov/pubs/sp/800/61/r2/final',
+  'https://csrc.nist.gov/pubs/sp/800/61/r3/final',
 );
 const _navigator = LearningResource(
   'ATT&CK Navigator',

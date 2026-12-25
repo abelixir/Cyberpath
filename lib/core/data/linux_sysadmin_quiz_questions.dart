@@ -146,8 +146,8 @@ const linuxSysadminQuizQuestions = <String, List<QuizQuestion>>{
       'A package manager installs:',
       [
         'Software and dependencies',
-        'A Linux kernel image',
-        'A network configuration only',
+        'A repository signing key without installing software',
+        'A service configuration without resolving dependencies',
       ],
       'Package managers resolve and install packages.',
       correctAnswer: 'Software and dependencies',
@@ -192,7 +192,11 @@ const linuxSysadminQuizQuestions = <String, List<QuizQuestion>>{
     ),
     QuizQuestion(
       'ping tests:',
-      ['Basic IP reachability', 'A file’s file type', 'A database connection'],
+      [
+        'Basic IP reachability',
+        'DNS name resolution',
+        'Whether a specific TCP port accepts connections',
+      ],
       'ping sends ICMP echo requests.',
       correctAnswer: 'Basic IP reachability',
     ),
@@ -200,8 +204,8 @@ const linuxSysadminQuizQuestions = <String, List<QuizQuestion>>{
       'ss displays:',
       [
         'Socket and listening-port information',
-        'Network route tables for each interface',
-        'Package release metadata from repositories',
+        'Interface address and link state',
+        'Process CPU and memory usage',
       ],
       'ss inspects network sockets.',
       correctAnswer: 'Socket and listening-port information',
@@ -276,10 +280,10 @@ const linuxSysadminQuizQuestions = <String, List<QuizQuestion>>{
       'A firewall filters:',
       [
         'Network traffic using rules',
-        'User application ports',
-        'Kernel package versions',
+        'User authentication credentials',
+        'Software package signatures',
       ],
-      'Firewall rules allow or deny traffic.',
+      'Firewall policy allows or denies network traffic according to configured rules.',
       correctAnswer: 'Network traffic using rules',
     ),
     QuizQuestion(

@@ -23,33 +23,43 @@ const quizQuestions = <String, List<QuizQuestion>>{
     QuizQuestion(
       'What is the main goal of cybersecurity?',
       [
-        'Protect systems, networks and data from attacks',
-        'Make computers run faster',
-        'Design websites',
+        'Protect systems, networks, and information from unauthorized access or disruption',
+        'Keep every service available regardless of cost or risk',
+        'Prevent all users from changing stored information',
       ],
-      'Cybersecurity protects digital assets from attack, damage and unauthorized access.',
-      correctAnswer: 'Protect systems, networks and data from attacks',
+      'Cybersecurity manages risks to digital assets; it balances confidentiality, integrity, and availability rather than maximizing only one.',
+      correctAnswer:
+          'Protect systems, networks, and information from unauthorized access or disruption',
     ),
     QuizQuestion(
       'What is a vulnerability?',
       [
-        'A weakness that can be exploited',
-        'A person who attacks a system',
-        'A backup copy of data',
+        'A weakness that could be used to cause harm',
+        'An event or actor that may cause harm',
+        'A safeguard that reduces the chance or impact of harm',
       ],
-      'A threat takes advantage of a vulnerability.',
-      correctAnswer: 'A weakness that can be exploited',
+      'A vulnerability is a weakness; a threat may exploit it, while a control helps reduce the associated risk.',
+      correctAnswer: 'A weakness that could be used to cause harm',
     ),
     QuizQuestion(
       'Who is responsible for security in an organization?',
-      ['Everyone who uses its systems', 'Only the IT team', 'Only managers'],
-      'One careless user can expose the whole organization.',
-      correctAnswer: 'Everyone who uses its systems',
+      [
+        'People across the organization share responsibility in their roles',
+        'The security team owns every security decision',
+        'Only senior leaders are responsible for security',
+      ],
+      'Security is shared: teams set controls and users follow safe practices, while leadership remains accountable for risk decisions.',
+      correctAnswer:
+          'People across the organization share responsibility in their roles',
     ),
     QuizQuestion(
       'Which of these is an asset to protect?',
-      ['Customer records', 'A phishing email', 'A computer virus'],
-      'An asset is anything of value to the organization.',
+      [
+        'Customer records',
+        'A suspicious email received by staff',
+        'A malware sample',
+      ],
+      'Customer records are information of value; a suspicious message or malware sample is typically a threat artifact.',
       correctAnswer: 'Customer records',
     ),
   ],
@@ -66,7 +76,7 @@ const quizQuestions = <String, List<QuizQuestion>>{
     ),
     QuizQuestion(
       'Encrypting a file mainly protects its:',
-      ['Confidentiality', 'Availability', 'Speed'],
+      ['Confidentiality', 'Integrity', 'Availability'],
       'Only people with the key can read it.',
       correctAnswer: 'Confidentiality',
     ),
@@ -132,7 +142,7 @@ const quizQuestions = <String, List<QuizQuestion>>{
     ),
     QuizQuestion(
       'Malware that disguises itself as a useful program is a:',
-      ['Trojan', 'Patch', 'Proxy'],
+      ['Trojan', 'Worm', 'Ransomware'],
       'The user installs it believing it is safe.',
       correctAnswer: 'Trojan',
     ),
@@ -140,8 +150,8 @@ const quizQuestions = <String, List<QuizQuestion>>{
       'A DDoS attack mainly tries to:',
       [
         'Overwhelm a service so it becomes unavailable',
-        'Guess one password',
-        'Back up a server',
+        'Use one account to access another service',
+        'Change a local file without affecting service availability',
       ],
       'Many sources send traffic at the same time.',
       correctAnswer: 'Overwhelm a service so it becomes unavailable',
@@ -150,7 +160,11 @@ const quizQuestions = <String, List<QuizQuestion>>{
   'authentication_authorization': [
     QuizQuestion(
       'Authentication answers which question?',
-      ['Who are you?', 'What may you do?', 'How fast is the network?'],
+      [
+        'Who are you?',
+        'What may you do?',
+        'Which resource should be available?',
+      ],
       'It verifies identity.',
       correctAnswer: 'Who are you?',
     ),
@@ -224,16 +238,20 @@ const quizQuestions = <String, List<QuizQuestion>>{
       'A security policy is:',
       [
         'A documented set of rules for protecting assets',
-        'An antivirus program',
-        'A network cable',
+        'A technical control that blocks malicious files',
+        'A configuration record for a single network device',
       ],
       'It sets expectations and responsibilities.',
       correctAnswer: 'A documented set of rules for protecting assets',
     ),
     QuizQuestion(
       'Risk is usually judged by:',
-      ['Likelihood and impact', 'Cost of laptops', 'Number of employees only'],
-      'Both decide how urgent a risk is.',
+      [
+        'Likelihood and impact',
+        'Asset value and control count alone',
+        'Incident frequency without considering impact',
+      ],
+      'Likelihood and impact help prioritize risk; asset value and control status can inform those judgments but are not a complete measure by themselves.',
       correctAnswer: 'Likelihood and impact',
     ),
     QuizQuestion(
@@ -254,8 +272,8 @@ const quizQuestions = <String, List<QuizQuestion>>{
       'A firewall:',
       [
         'Filters network traffic using rules',
-        'Stores passwords',
-        'Repairs hardware',
+        'Detects suspicious behavior but does not enforce traffic rules',
+        'Correlates events from multiple systems',
       ],
       'It allows or blocks connections.',
       correctAnswer: 'Filters network traffic using rules',
@@ -274,8 +292,8 @@ const quizQuestions = <String, List<QuizQuestion>>{
       'An intrusion detection system:',
       [
         'Alerts on suspicious activity',
-        'Writes software',
-        'Assigns IP addresses',
+        'Filters traffic according to an allow/deny policy',
+        'Assigns addresses to network clients',
       ],
       'Detection raises alerts; prevention can also block.',
       correctAnswer: 'Alerts on suspicious activity',
@@ -328,9 +346,13 @@ const quizQuestions = <String, List<QuizQuestion>>{
   'social_engineering_awareness': [
     QuizQuestion(
       'Social engineering targets mainly:',
-      ['People', 'Cables', 'Processors'],
-      'It manipulates trust.',
-      correctAnswer: 'People',
+      [
+        'People and the decisions they make',
+        'Network protocols without user interaction',
+        'Software dependencies only',
+      ],
+      'Social engineering manipulates trust or behavior, often as one part of a broader attack.',
+      correctAnswer: 'People and the decisions they make',
     ),
     QuizQuestion(
       'A caller urgently asks for your login code. You should:',
@@ -370,10 +392,10 @@ const quizQuestions = <String, List<QuizQuestion>>{
       'What protects data if your phone is stolen?',
       [
         'Screen lock and device encryption',
-        'A bright wallpaper',
-        'Public Wi-Fi',
+        'A screen lock without device encryption',
+        'A cloud backup without a device access control',
       ],
-      'They block access to stored data.',
+      'A strong screen lock and device encryption reduce the chance that stored data can be read; backups support recovery but do not protect the stolen device itself.',
       correctAnswer: 'Screen lock and device encryption',
     ),
     QuizQuestion(

@@ -8,9 +8,9 @@ const networkingFundamentalsRoadmap = CareerRoadmap(
   stages: [
     RoadmapStage(
       id: 'networking_basics',
-      title: 'Networking Basics',
+      title: 'Network Foundations and Models',
       description:
-          'Learn the purpose, components, and layered models of computer networks.',
+          'Identify network scope and components, then use layered models to describe communication.',
       topics: [
         RoadmapTopic(
           id: 'net_intro_computer_networks',
@@ -19,9 +19,9 @@ const networkingFundamentalsRoadmap = CareerRoadmap(
               'Explore how connected devices communicate and share resources.',
           difficulty: 'Beginner',
           objectives: [
-            'Define a computer network',
-            'Compare LANs, WANs, and other network scopes',
-            'Describe common network topologies',
+            'Define a computer network and identify the devices exchanging data in a scenario',
+            'Classify example networks by scope, including LAN and WAN',
+            'Draw a simple star or mesh topology and label its links',
           ],
         ),
         RoadmapTopic(
@@ -31,9 +31,9 @@ const networkingFundamentalsRoadmap = CareerRoadmap(
               'Identify the devices and media that make up modern networks.',
           difficulty: 'Beginner',
           objectives: [
-            'Describe the roles of routers and switches',
-            'Explain the purpose of access points and modems',
-            'Compare wired and wireless transmission media',
+            'Distinguish router, switch, access point, modem, and NIC roles',
+            'Select the component needed to connect two LANs or add Wi-Fi access',
+            'Compare wired and wireless media for reliability, mobility, and interference',
           ],
           prerequisites: ['net_intro_computer_networks'],
         ),
@@ -45,8 +45,8 @@ const networkingFundamentalsRoadmap = CareerRoadmap(
           difficulty: 'Beginner',
           objectives: [
             'Name the seven OSI layers in order',
-            'Describe the function of each layer',
-            'Relate common protocols and devices to OSI layers',
+            'Match a protocol or network device to its primary OSI layer',
+            'Use the layers to describe where a given connectivity fault may occur',
           ],
           prerequisites: ['net_intro_computer_networks'],
         ),
@@ -67,7 +67,7 @@ const networkingFundamentalsRoadmap = CareerRoadmap(
     ),
     RoadmapStage(
       id: 'network_addressing_communication',
-      title: 'Addressing and Communication',
+      title: 'Addressing and Packet Delivery',
       description:
           'Learn how devices are identified and how traffic moves between networks.',
       topics: [
@@ -78,9 +78,9 @@ const networkingFundamentalsRoadmap = CareerRoadmap(
               'Understand IPv4 address structure, address ranges, and network masks.',
           difficulty: 'Beginner',
           objectives: [
-            'Read dotted-decimal IPv4 addresses',
-            'Distinguish network and host portions',
-            'Recognize private, public, and special-purpose ranges',
+            'Parse a dotted-decimal IPv4 address and its CIDR prefix',
+            'Identify network and host portions for a supplied prefix',
+            'Classify sample addresses as private, public, loopback, or link-local',
           ],
           prerequisites: ['net_tcp_ip_model'],
         ),
@@ -105,9 +105,9 @@ const networkingFundamentalsRoadmap = CareerRoadmap(
               'Explore IPv6 address notation, address types, and transition concepts.',
           difficulty: 'Beginner',
           objectives: [
-            'Recognize IPv6 hexadecimal notation',
-            'Apply IPv6 zero-compression rules',
-            'Distinguish global, link-local, and loopback addresses',
+            'Expand and compress an IPv6 address using the notation rules',
+            'Classify global unicast, link-local, and loopback examples',
+            'Explain one operational benefit of IPv6 address space',
           ],
           prerequisites: ['net_ipv4_addressing'],
         ),
@@ -119,8 +119,9 @@ const networkingFundamentalsRoadmap = CareerRoadmap(
           difficulty: 'Beginner',
           objectives: [
             'Describe the structure of a MAC address',
-            'Explain how ARP maps IPv4 addresses to MAC addresses',
-            'Trace local traffic from address resolution to frame delivery',
+            'Use an ARP table entry to relate a local IPv4 address to a MAC address',
+            'Trace address resolution and frame delivery for a local destination',
+            'Explain why a remote destination is resolved through the default gateway',
           ],
           prerequisites: ['net_components', 'net_ipv4_addressing'],
         ),
@@ -142,7 +143,7 @@ const networkingFundamentalsRoadmap = CareerRoadmap(
     ),
     RoadmapStage(
       id: 'network_protocols',
-      title: 'Network Protocols',
+      title: 'Transport and Application Protocols',
       description:
           'Study transport, naming, configuration, and application protocols.',
       topics: [
@@ -153,9 +154,9 @@ const networkingFundamentalsRoadmap = CareerRoadmap(
               'Compare the two main transport protocols and their common use cases.',
           difficulty: 'Beginner',
           objectives: [
-            'Explain ports and transport-layer communication',
-            'Compare TCP reliability with UDP simplicity',
-            'Identify suitable use cases for TCP and UDP',
+            'Explain how ports identify application endpoints on a host',
+            'Compare TCP delivery guarantees with UDP behavior',
+            'Choose TCP or UDP for a stated application requirement and justify the choice',
           ],
           prerequisites: ['net_tcp_ip_model'],
         ),
@@ -166,9 +167,9 @@ const networkingFundamentalsRoadmap = CareerRoadmap(
               'Learn how the Domain Name System resolves names to network records.',
           difficulty: 'Beginner',
           objectives: [
-            'Describe the hierarchical DNS namespace',
-            'Explain recursive and authoritative resolution',
-            'Recognize common DNS record types',
+            'Trace a name lookup through a recursive resolver to an authoritative answer',
+            'Distinguish recursive and authoritative DNS server roles',
+            'Identify the purpose of A, AAAA, CNAME, and MX records',
           ],
           prerequisites: ['net_tcp_udp'],
         ),
@@ -179,9 +180,9 @@ const networkingFundamentalsRoadmap = CareerRoadmap(
               'Understand how hosts automatically receive network configuration.',
           difficulty: 'Beginner',
           objectives: [
-            'Describe the DHCP client-server process',
-            'Identify common DHCP configuration options',
-            'Recognize address lease and renewal behavior',
+            'Order the DHCP Discover, Offer, Request, and Acknowledge exchange',
+            'Identify address, subnet mask, gateway, and DNS in a lease',
+            'Explain lease renewal and one consequence of a misconfigured DHCP server',
           ],
           prerequisites: ['net_ipv4_addressing', 'net_tcp_udp'],
         ),
@@ -192,9 +193,9 @@ const networkingFundamentalsRoadmap = CareerRoadmap(
               'Explore web request and response behavior and the role of TLS.',
           difficulty: 'Beginner',
           objectives: [
-            'Identify the main parts of an HTTP request and response',
-            'Recognize common HTTP methods and status codes',
-            'Explain how HTTPS uses TLS to protect traffic',
+            'Identify method, path, headers, body, and status in a sample exchange',
+            'Select an appropriate HTTP method and interpret a status code for a scenario',
+            'Explain how TLS protects HTTPS traffic and what it does not guarantee',
           ],
           prerequisites: ['net_tcp_udp', 'net_dns'],
         ),
@@ -216,7 +217,7 @@ const networkingFundamentalsRoadmap = CareerRoadmap(
     ),
     RoadmapStage(
       id: 'network_administration',
-      title: 'Network Administration',
+      title: 'Network Configuration and Troubleshooting',
       description:
           'Practice configuring, troubleshooting, and simulating network environments.',
       topics: [
@@ -227,9 +228,9 @@ const networkingFundamentalsRoadmap = CareerRoadmap(
               'Configure common host network settings and verify connectivity.',
           difficulty: 'Beginner',
           objectives: [
-            'Inspect IP address, gateway, and DNS settings',
-            'Configure basic static and automatic addressing',
-            'Verify local and remote connectivity',
+            'Inspect address, prefix, gateway, and DNS settings on a host',
+            'Configure static or DHCP addressing in a simulator',
+            'Verify local and remote connectivity and record the results',
           ],
           prerequisites: ['net_dhcp', 'net_dns'],
         ),
@@ -254,9 +255,9 @@ const networkingFundamentalsRoadmap = CareerRoadmap(
               'Learn wireless network components, standards, and secure configuration.',
           difficulty: 'Beginner',
           objectives: [
-            'Describe access points, SSIDs, and wireless channels',
-            'Recognize common Wi-Fi generations and frequency bands',
-            'Explain basic wireless security practices',
+            'Identify an access point, SSID, channel, and frequency band in a WLAN setup',
+            'Compare 2.4 GHz and 5 GHz coverage and capacity tradeoffs',
+            'Choose WPA2/WPA3 and a strong credential for a home WLAN scenario',
           ],
           prerequisites: ['net_components'],
         ),

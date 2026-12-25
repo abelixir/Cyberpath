@@ -6,8 +6,8 @@ const webSecurityQuizQuestions = <String, List<QuizQuestion>>{
       'HTTP is a:',
       [
         'Request and response protocol',
-        'Database encryption key',
-        'FTP file transfer protocol',
+        'Name-resolution protocol',
+        'Remote file-transfer protocol',
       ],
       'HTTP defines communication between clients and servers.',
       correctAnswer: 'Request and response protocol',
@@ -75,14 +75,14 @@ const webSecurityQuizQuestions = <String, List<QuizQuestion>>{
       correctAnswer: 'Permitted actions and resources',
     ),
     QuizQuestion(
-      'A login request is normally sent to:',
+      'Which component is responsible for validating credentials in a typical web application?',
       [
-        'A server authentication endpoint',
-        'A network load balancer endpoint',
-        'A static asset delivery endpoint',
+        'The application authentication service',
+        'The reverse proxy that forwards the request',
+        'The static asset server that serves images and stylesheets',
       ],
-      'The server validates submitted identity data.',
-      correctAnswer: 'A server authentication endpoint',
+      'A reverse proxy may route the request, but the application authentication service validates identity data.',
+      correctAnswer: 'The application authentication service',
     ),
   ],
   'web_burp_proxy_basics': [
@@ -97,14 +97,14 @@ const webSecurityQuizQuestions = <String, List<QuizQuestion>>{
       correctAnswer: 'Inspect and modify authorized HTTP traffic',
     ),
     QuizQuestion(
-      'Before interception, a browser should:',
+      'For HTTPS interception, in addition to proxying traffic, the browser may need to:',
       [
-        'Use the proxy listener setting',
-        'Disable HTTPS certificates',
-        'Enable private browsing',
+        'Trust the configured lab proxy certificate',
+        'Install the proxy certificate on the destination application server',
+        'Disable certificate validation for all websites',
       ],
-      'The browser must send traffic to the proxy listener.',
-      correctAnswer: 'Use the proxy listener setting',
+      'Trusting the lab proxy certificate enables inspection of TLS traffic; disabling validation broadly weakens browser security.',
+      correctAnswer: 'Trust the configured lab proxy certificate',
     ),
     QuizQuestion(
       'Repeater is mainly used to:',

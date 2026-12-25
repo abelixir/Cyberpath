@@ -6,8 +6,8 @@ const networkingQuizQuestions = <String, List<QuizQuestion>>{
       'What is a computer network?',
       [
         'Connected devices that share data and resources',
-        'A single offline computer',
-        'A programming language',
+        'A set of devices that do not exchange data',
+        'A service running on one device without network connections',
       ],
       'Networking is about communication between devices.',
       correctAnswer: 'Connected devices that share data and resources',
@@ -20,7 +20,11 @@ const networkingQuizQuestions = <String, List<QuizQuestion>>{
     ),
     QuizQuestion(
       'The largest WAN is:',
-      ['The internet', 'A home printer', 'A USB cable'],
+      [
+        'The internet',
+        'A multinational company network',
+        'A carrier network within one country',
+      ],
       'It connects networks worldwide.',
       correctAnswer: 'The internet',
     ),
@@ -38,7 +42,7 @@ const networkingQuizQuestions = <String, List<QuizQuestion>>{
   'net_components': [
     QuizQuestion(
       'Which device connects different networks?',
-      ['Router', 'Monitor', 'Keyboard'],
+      ['Router', 'Switch', 'Wireless access point'],
       'Routers forward packets between networks.',
       correctAnswer: 'Router',
     ),
@@ -46,8 +50,8 @@ const networkingQuizQuestions = <String, List<QuizQuestion>>{
       'A switch mainly connects:',
       [
         'Devices within the same LAN',
-        'Two power supplies',
-        'A screen to a mouse',
+        'Separate IP networks using routing tables',
+        'Wireless clients to radio channels',
       ],
       'It forwards frames using MAC addresses.',
       correctAnswer: 'Devices within the same LAN',
@@ -160,13 +164,13 @@ const networkingQuizQuestions = <String, List<QuizQuestion>>{
     ),
     QuizQuestion(
       'Usable hosts in a /24 network:',
-      ['254', '256', '128'],
+      ['254', '510', '62'],
       'Network and broadcast addresses are excluded.',
       correctAnswer: '254',
     ),
     QuizQuestion(
       'Usable hosts in a /26 network:',
-      ['62', '64', '30'],
+      ['62', '126', '30'],
       '6 host bits give 64 addresses, minus 2.',
       correctAnswer: '62',
     ),
@@ -240,7 +244,7 @@ const networkingQuizQuestions = <String, List<QuizQuestion>>{
   'net_routing_switching': [
     QuizQuestion(
       'A router chooses a path using its:',
-      ['Routing table', 'Browser history', 'Password list'],
+      ['Routing table', 'ARP cache alone', 'DNS cache'],
       'It matches the destination network.',
       correctAnswer: 'Routing table',
     ),
@@ -276,9 +280,13 @@ const networkingQuizQuestions = <String, List<QuizQuestion>>{
     ),
     QuizQuestion(
       'Which is better for live video calls?',
-      ['UDP', 'TCP', 'None'],
+      [
+        'UDP when low latency is preferred',
+        'TCP when reliable delivery matters more than delay',
+        'Neither, because real-time media cannot use transport protocols',
+      ],
       'UDP has lower delay and tolerates some loss.',
-      correctAnswer: 'UDP',
+      correctAnswer: 'UDP when low latency is preferred',
     ),
     QuizQuestion(
       'The TCP handshake has how many steps?',
@@ -302,8 +310,8 @@ const networkingQuizQuestions = <String, List<QuizQuestion>>{
       'DNS translates:',
       [
         'Domain names into IP addresses',
-        'IP addresses into MAC addresses',
-        'Passwords into hashes',
+        'Local IPv4 addresses into MAC addresses',
+        'Service names into transport ports',
       ],
       'It lets people use names instead of numbers.',
       correctAnswer: 'Domain names into IP addresses',
@@ -330,7 +338,11 @@ const networkingQuizQuestions = <String, List<QuizQuestion>>{
   'net_dhcp': [
     QuizQuestion(
       'DHCP automatically provides:',
-      ['IP address settings', 'Website content', 'Antivirus updates'],
+      [
+        'IP address settings',
+        'DNS zone records',
+        'Application authentication tokens',
+      ],
       'It gives address, mask, gateway and DNS.',
       correctAnswer: 'IP address settings',
     ),
@@ -360,9 +372,13 @@ const networkingQuizQuestions = <String, List<QuizQuestion>>{
   'net_http_https': [
     QuizQuestion(
       'HTTPS adds what to HTTP?',
-      ['TLS encryption', 'More speed', 'DNS'],
-      'It protects data in transit.',
-      correctAnswer: 'TLS encryption',
+      [
+        'TLS protection for the connection',
+        'A guarantee that the website is trustworthy',
+        'A mechanism that prevents all server-side vulnerabilities',
+      ],
+      'TLS can protect traffic in transit and authenticate the server certificate; it does not guarantee that the site or its application is safe.',
+      correctAnswer: 'TLS protection for the connection',
     ),
     QuizQuestion(
       'HTTP status 404 means:',
@@ -412,7 +428,7 @@ const networkingQuizQuestions = <String, List<QuizQuestion>>{
   'net_configuration': [
     QuizQuestion(
       'Which command shows IP settings on Windows?',
-      ['ipconfig', 'ls', 'chmod'],
+      ['ipconfig', 'ip addr', 'route print'],
       'Linux uses ip addr.',
       correctAnswer: 'ipconfig',
     ),
@@ -446,7 +462,7 @@ const networkingQuizQuestions = <String, List<QuizQuestion>>{
   'net_troubleshooting': [
     QuizQuestion(
       'Which tool tests basic reachability?',
-      ['ping', 'nano', 'zip'],
+      ['ping', 'traceroute', 'ss'],
       'It sends ICMP echo requests.',
       correctAnswer: 'ping',
     ),
@@ -512,7 +528,7 @@ const networkingQuizQuestions = <String, List<QuizQuestion>>{
     ),
     QuizQuestion(
       'Which tool is a network simulator?',
-      ['Cisco Packet Tracer', 'Microsoft Paint', 'A PDF reader'],
+      ['Cisco Packet Tracer', 'Wireshark', 'NetBox'],
       'It models devices and links.',
       correctAnswer: 'Cisco Packet Tracer',
     ),

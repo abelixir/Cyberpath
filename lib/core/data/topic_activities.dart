@@ -45,7 +45,7 @@ const topicActivities = <String, List<String>>{
     'Create a four-word random passphrase and explain why it is strong.',
   ],
   'social_engineering_awareness': [
-    'Write three realistic phishing examples and mark the warning signs.',
+    'Review three phishing examples from a trusted awareness resource and annotate sender, urgency, link, and reporting cues.',
     'Create a short checklist for verifying a suspicious call or message.',
     'Explain a real social engineering case and what would have stopped it.',
   ],
@@ -151,7 +151,7 @@ const topicActivities = <String, List<String>>{
   ],
   'pentest_networking': [
     'Label ten common ports with their services.',
-    'Map your lab network and list the services by port.',
+    'Map an isolated lab network you own or are authorized to test and list services by port.',
     'Capture traffic between two lab machines in Wireshark and identify the protocols.',
   ],
   'pentest_linux_fundamentals': [
@@ -170,7 +170,7 @@ const topicActivities = <String, List<String>>{
     'Run OWASP Juice Shop in your own lab and browse it.',
   ],
   'pentest_network_services': [
-    'Start FTP and SSH services in your lab and see what a scan reveals.',
+    'Start FTP and SSH services in an isolated lab and compare their exposure using an authorized scan.',
     'Compare FTP and SFTP traffic in Wireshark.',
     'List five risky services and how to secure each.',
   ],
@@ -185,18 +185,18 @@ const topicActivities = <String, List<String>>{
     'List what an attacker could learn about you from public profiles and tighten your privacy settings.',
   ],
   'pentest_network_scanning': [
-    'Scan your own lab VM with nmap -sV and record the open ports and versions.',
+    'Scan only your own isolated lab VM with nmap -sV and record the open ports and versions.',
     'Compare a quick scan with a full scan in time and results.',
     'Write the written-permission checklist you would need before scanning a real network.',
   ],
   'pentest_enumeration': [
-    'Enumerate the services on a lab VM and list versions and possible weak points.',
+    'Enumerate services on your own isolated lab VM and record versions and follow-up questions.',
     'Complete an enumeration room on TryHackMe.',
     'Record your notes in a template: host, port, service and finding.',
   ],
   'pentest_vulnerability_assessment': [
     'Look up three CVEs in the NVD and summarize the CVSS score and the fix for each.',
-    'Run a vulnerability scanner against your own lab VM and mark any false positives.',
+    'Run a vulnerability scanner only against your own isolated lab VM and mark any false positives.',
     'Rank five findings by risk and justify the order.',
   ],
   'pentest_methodology': [

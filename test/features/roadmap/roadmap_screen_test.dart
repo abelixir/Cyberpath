@@ -15,7 +15,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Networking Fundamentals'), findsOneWidget);
-    expect(find.text('Networking Basics'), findsOneWidget);
+    expect(find.text('Network Foundations and Models'), findsOneWidget);
     expect(find.text('Introduction to Cybersecurity'), findsNothing);
     expect(find.text('1/4 topics'), findsOneWidget);
     expect(find.text('Completed'), findsWidgets);
