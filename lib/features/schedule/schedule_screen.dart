@@ -240,6 +240,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         _SessionSection(
           title: 'Upcoming sessions',
           sessions: upcoming,
+          emptyTitle: 'Make time for your next milestone',
           emptyMessage:
               'No sessions yet; plan your next study block whenever you are ready.',
           emptyAction: _createSession,
@@ -252,6 +253,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         _SessionSection(
           title: 'Past & completed',
           sessions: pastOrCompleted,
+          emptyTitle: 'Your history will appear here',
           emptyMessage: 'No past or completed sessions yet.',
           onToggleCompleted: _toggleCompleted,
           onDelete: _deleteSession,
@@ -270,15 +272,25 @@ class _ScheduleHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return Card(
+      color: colors.primaryContainer,
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.medium),
         child: Row(
           children: [
-            const AppListIcon(
-              icon: Icons.calendar_month_outlined,
-              size: 48,
-              iconSize: 24,
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: colors.primary,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(
+                Icons.calendar_month_outlined,
+                size: 24,
+                color: colors.onPrimary,
+              ),
             ),
             const SizedBox(width: AppSpacing.medium),
             Expanded(
@@ -287,7 +299,8 @@ class _ScheduleHeader extends StatelessWidget {
                 children: [
                   Text(
                     '${_monthName(date.month)} ${date.year}',
-                    style: theme.textTheme.titleLarge?.copyWith(
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      color: colors.onPrimaryContainer,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -295,7 +308,7 @@ class _ScheduleHeader extends StatelessWidget {
                   Text(
                     'Your upcoming learning sessions',
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                      color: colors.onPrimaryContainer.withValues(alpha: 0.8),
                     ),
                   ),
                 ],
@@ -303,7 +316,7 @@ class _ScheduleHeader extends StatelessWidget {
             ),
             Icon(
               Icons.event_available_outlined,
-              color: theme.colorScheme.onSurfaceVariant,
+              color: colors.onPrimaryContainer.withValues(alpha: 0.7),
             ),
           ],
         ),
@@ -316,6 +329,7 @@ class _SessionSection extends StatelessWidget {
   const _SessionSection({
     required this.title,
     required this.sessions,
+    required this.emptyTitle,
     required this.emptyMessage,
     this.emptyAction,
     this.emptyActionLabel,
@@ -326,6 +340,7 @@ class _SessionSection extends StatelessWidget {
 
   final String title;
   final List<StudySession> sessions;
+  final String emptyTitle;
   final String emptyMessage;
   final VoidCallback? emptyAction;
   final String? emptyActionLabel;
@@ -348,6 +363,7 @@ class _SessionSection extends StatelessWidget {
                 children: [
                   EmptyState(
                     icon: Icons.event_note_outlined,
+                    title: emptyTitle,
                     message: emptyMessage,
                   ),
                   if (emptyAction != null)

@@ -297,40 +297,52 @@ class _ProfileScreenState extends State<ProfileScreen> {
       padding: const EdgeInsets.all(AppSpacing.medium),
       children: [
         Card(
+          color: theme.colorScheme.primaryContainer,
           child: ListTile(
             contentPadding: const EdgeInsets.all(AppSpacing.medium),
             leading: CircleAvatar(
               radius: 28,
-              backgroundColor: theme.colorScheme.primary.withValues(
-                alpha: 0.14,
-              ),
+              backgroundColor: theme.colorScheme.primary,
               child: Text(
                 _initialsFor(_name),
                 style: TextStyle(
-                  color: theme.colorScheme.primary,
+                  color: theme.colorScheme.onPrimary,
                   fontWeight: FontWeight.w700,
                 ),
               ),
             ),
-            title: Text(_name, style: heading),
-            subtitle: Text(_level, style: muted),
+            title: Text(
+              _name,
+              style: heading?.copyWith(
+                color: theme.colorScheme.onPrimaryContainer,
+              ),
+            ),
+            subtitle: Text(
+              _level,
+              style: muted?.copyWith(
+                color: theme.colorScheme.onPrimaryContainer.withValues(
+                  alpha: 0.8,
+                ),
+              ),
+            ),
             trailing: AppIconButton(
               label: 'Edit name',
               onPressed: _editName,
               icon: Icons.edit_outlined,
+              color: theme.colorScheme.onPrimaryContainer,
               size: 20,
             ),
           ),
         ),
         const SizedBox(height: AppSpacing.medium),
+        const SectionHeader(title: 'Learning path'),
+        const SizedBox(height: AppSpacing.small),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.medium),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('CURRENT CAREER', style: muted),
-                const SizedBox(height: AppSpacing.small),
                 Text(_career, style: heading),
                 const SizedBox(height: AppSpacing.small),
                 OutlinedButton.icon(

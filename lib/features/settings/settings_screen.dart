@@ -108,59 +108,99 @@ class _SettingsScreenState extends State<SettingsScreen> {
           : ListView(
               padding: const EdgeInsets.all(AppSpacing.medium),
               children: [
-                const SectionHeader(title: 'Appearance'),
-                const SizedBox(height: AppSpacing.small),
                 Text(
-                  'Choose a color theme for CyberPath.',
+                  'Make CyberPath yours',
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xsmall),
+                Text(
+                  'Choose how the app looks and when it reminds you to study.',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
+                const SizedBox(height: AppSpacing.large),
+                const SectionHeader(title: 'Appearance'),
                 const SizedBox(height: AppSpacing.medium),
                 Card(
-                  child: RadioGroup<AppThemeMode>(
-                    groupValue: _themeMode,
-                    onChanged: (mode) {
-                      if (mode != null) _selectTheme(mode);
-                    },
-                    child: Column(
-                      children: [
-                        for (final mode in AppThemeMode.values)
-                          RadioListTile<AppThemeMode>(
-                            value: mode,
-                            selected: _themeMode == mode,
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.medium,
-                            ),
-                            title: Text(_themeLabel(mode)),
-                            subtitle: Text(_themeDescription(mode)),
-                            secondary: _ThemeSwatch(mode: mode),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.medium,
+                          AppSpacing.medium,
+                          AppSpacing.medium,
+                          AppSpacing.small,
+                        ),
+                        child: Text(
+                          'Choose a color theme for CyberPath.',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
                           ),
-                      ],
-                    ),
+                        ),
+                      ),
+                      RadioGroup<AppThemeMode>(
+                        groupValue: _themeMode,
+                        onChanged: (mode) {
+                          if (mode != null) _selectTheme(mode);
+                        },
+                        child: Column(
+                          children: [
+                            for (final mode in AppThemeMode.values)
+                              RadioListTile<AppThemeMode>(
+                                value: mode,
+                                selected: _themeMode == mode,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.medium,
+                                ),
+                                title: Text(_themeLabel(mode)),
+                                subtitle: Text(_themeDescription(mode)),
+                                secondary: _ThemeSwatch(mode: mode),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: AppSpacing.large),
                 const SectionHeader(title: 'Study reminders'),
-                const SizedBox(height: AppSpacing.small),
-                Text(
-                  'Get a notification when a study session begins.',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
                 const SizedBox(height: AppSpacing.medium),
                 Card(
-                  child: SwitchListTile(
-                    value: _remindersEnabled,
-                    onChanged: _isSavingReminders ? null : _setRemindersEnabled,
-                    title: const Text('Study reminders'),
-                    subtitle: Text(
-                      _remindersEnabled ? 'On' : 'Off',
-                      style: TextStyle(
-                        color: theme.colorScheme.onSurfaceVariant,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.medium,
+                          AppSpacing.medium,
+                          AppSpacing.medium,
+                          AppSpacing.small,
+                        ),
+                        child: Text(
+                          'Get a notification when a study session begins.',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
                       ),
-                    ),
+                      SwitchListTile(
+                        value: _remindersEnabled,
+                        onChanged: _isSavingReminders
+                            ? null
+                            : _setRemindersEnabled,
+                        title: const Text('Study reminders'),
+                        subtitle: Text(
+                          _remindersEnabled ? 'On' : 'Off',
+                          style: TextStyle(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],

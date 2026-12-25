@@ -28,6 +28,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Create study session'), findsOneWidget);
+    await tester.ensureVisible(find.text('Create study session'));
     await tester.tap(find.text('Create study session'));
     await tester.pumpAndSettle();
 
