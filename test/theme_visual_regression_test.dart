@@ -1,6 +1,7 @@
 import 'package:cyberpath/core/data/cybersecurity_fundamentals_roadmap.dart';
 import 'package:cyberpath/core/theme/app_theme.dart';
 import 'package:cyberpath/features/home/home_screen.dart';
+import 'package:cyberpath/features/onboarding/onboarding_screen.dart';
 import 'package:cyberpath/features/profile/profile_screen.dart';
 import 'package:cyberpath/features/progress/progress_screen.dart';
 import 'package:cyberpath/features/roadmap/quiz_screen.dart';
@@ -23,6 +24,7 @@ void main() {
 
     final topic = cybersecurityFundamentalsRoadmap.stages.first.topics.first;
     final screens = <(String, Widget Function())>[
+      ('Onboarding', () => const OnboardingScreen()),
       ('Home', () => const HomeScreen()),
       ('Roadmap', () => const RoadmapScreen()),
       ('Schedule', () => const ScheduleScreen()),

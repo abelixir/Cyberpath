@@ -158,49 +158,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Widget _buildStep(ThemeData theme) {
-    final title = theme.textTheme.headlineSmall?.copyWith(
-      fontWeight: FontWeight.w700,
-    );
     final muted = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
 
     switch (_currentStep) {
       case 0:
-        return Column(
-          children: [
-            const SizedBox(height: AppSpacing.large),
-            Image.asset(
-              'assets/brand/logo_mark.png',
-              width: 72,
-              semanticLabel: 'CyberPath shield and route logo',
-            ),
-            const SizedBox(height: AppSpacing.large),
-            Text('CyberPath', style: theme.textTheme.displaySmall),
-            const SizedBox(height: AppSpacing.medium),
-            Text(
-              'Know What to Learn.\nKnow Where to Go Next.',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleLarge?.copyWith(
-                color: theme.colorScheme.primary,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.medium),
-            Text(
-              'Build your cybersecurity knowledge one clear step at a time. '
-              'Follow a beginner-friendly path, track what you learn, and '
-              'always know what comes next.',
-              textAlign: TextAlign.center,
-              style: muted,
-            ),
-          ],
-        );
+        return _buildWelcome(theme);
       case 1:
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('What should we call you?', style: title),
-            const SizedBox(height: AppSpacing.large),
+            _stepHeading(
+              theme,
+              step: 1,
+              title: 'What should we call you?',
+              description:
+                  'We’ll use your name to make your learning experience feel '
+                  'personal.',
+            ),
             Form(
               key: _nameFormKey,
               child: TextFormField(
@@ -217,7 +193,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     : null,
               ),
             ),
-            const SizedBox(height: AppSpacing.medium),
+            const SizedBox(height: AppSpacing.small),
             Text('You can change this later.', style: muted),
           ],
         );
@@ -225,8 +201,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Choose your starting path', style: title),
-            const SizedBox(height: AppSpacing.large),
+            _stepHeading(
+              theme,
+              step: 2,
+              title: 'Choose your starting path',
+              description:
+                  'Pick the area you’re most interested in exploring. You '
+                  'can change paths later.',
+            ),
             for (final option in careerPathOptions)
               _optionCard(
                 title: option.name,
@@ -241,8 +223,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text("What's your current level?", style: title),
-            const SizedBox(height: AppSpacing.large),
+            _stepHeading(
+              theme,
+              step: 3,
+              title: "What's your current level?",
+              description:
+                  'We’ll use this to recommend a comfortable place to begin.',
+            ),
             for (final option in _experienceLevels)
               _optionCard(
                 title: option.title,
@@ -257,6 +244,106 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
   }
 
+  Widget _buildWelcome(ThemeData theme) {
+    final colors = theme.colorScheme;
+    return Column(
+      children: [
+        const SizedBox(height: AppSpacing.large),
+        Card(
+          color: colors.primaryContainer,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.large),
+            child: Column(
+              children: [
+                Container(
+                  width: 80,
+                  height: 80,
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: colors.outlineVariant),
+                  ),
+                  padding: const EdgeInsets.all(AppSpacing.small),
+                  child: Image.asset(
+                    'assets/brand/logo_mark.png',
+                    semanticLabel: 'CyberPath shield and route logo',
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.large),
+                Text(
+                  'CyberPath',
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color: colors.onPrimaryContainer,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.large),
+                Text(
+                  'Know What to Learn.\nKnow Where to Go Next.',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: colors.onPrimaryContainer,
+                    fontWeight: FontWeight.w700,
+                    height: 1.35,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.medium),
+                Text(
+                  'Build your cybersecurity knowledge one clear step at a '
+                  'time. Follow a beginner-friendly path, track what you '
+                  'learn, and always know what comes next.',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colors.onPrimaryContainer.withValues(alpha: 0.82),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _stepHeading(
+    ThemeData theme, {
+    required int step,
+    required String title,
+    required String description,
+  }) {
+    final colors = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.large),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'STEP $step OF 3',
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: colors.primary,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.8,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.small),
+          Text(
+            title,
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.small),
+          Text(
+            description,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _optionCard({
     required String title,
     required String description,
@@ -264,25 +351,59 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     required bool selected,
     required VoidCallback onTap,
   }) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Card(
       margin: const EdgeInsets.only(bottom: AppSpacing.small),
+      color: selected
+          ? colorScheme.primary.withValues(alpha: 0.08)
+          : colorScheme.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(
-          color: selected ? colorScheme.primary : Colors.transparent,
-          width: 1.5,
+          color: selected ? colorScheme.primary : colorScheme.outlineVariant,
+          width: selected ? 1.5 : 1,
         ),
       ),
       child: ListTile(
         onTap: onTap,
-        contentPadding: const EdgeInsets.all(AppSpacing.medium),
-        leading: Icon(icon, size: 20),
-        title: Text(title),
-        subtitle: Text(description),
+        selected: selected,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.medium,
+          vertical: AppSpacing.small,
+        ),
+        leading: Container(
+          width: 44,
+          height: 44,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: colorScheme.primary.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Icon(icon, size: 22, color: colorScheme.primary),
+        ),
+        title: Text(
+          title,
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        subtitle: Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.xsmall),
+          child: Text(
+            description,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
         trailing: selected
             ? Icon(Icons.check_circle, color: colorScheme.primary, size: 20)
-            : null,
+            : Icon(
+                Icons.circle_outlined,
+                color: colorScheme.onSurfaceVariant,
+                size: 20,
+              ),
       ),
     );
   }
